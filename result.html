@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科系方向配對測驗｜試用版結果</title>
+<style>
+/* ===== 色票：沿用 v4（v2 暖色調 × v3 報告式），v5 新增分級與喜好清單元件；v6 只換資料並加 note_program（本校偏向加註）；v7 加薪資行情小區；v8 薪資預設收合、標題列附計數、三種新標記；v9 來源標記貼在單筆補充、公務員俸表小表 ===== */
+:root{
+  --bg:#FFF7EE; --surface:#FFFFFF; --text:#2B1D14; --muted:#5E4A3C; --line:#EBD9C6; --line2:#F3E7DA;
+  --pri:#A33A0B; --pri-ink:#7A2A06; --pri-weak:#FFE6D2;
+  --ind:#3B3592; --ind-weak:#ECEBFF; --focus:#1D4ED8;
+  --n1-bg:#FFF1C7; --n1-bd:#9A6400; --n1-tx:#4A3000;
+  --n2-bg:#E6F4FF; --n2-bd:#1F64A8; --n2-tx:#10375E;
+  --n3-bg:#EAF4EC; --n3-bd:#3D7A4E; --n3-tx:#173B22;
+  --fit-bg:#FFE6D2; --fit-bd:#A33A0B; --fit-tx:#5C1F04;
+  --gap-bg:#ECEBFF; --gap-bd:#3B3592; --gap-tx:#24206A;
+  --like-bg:#FFE6D2; --like-bd:#A33A0B; --like-tx:#5C1F04;
+  --dis-bg:#ECEBFF; --dis-bd:#3B3592; --dis-tx:#24206A;
+  --unsure-bd:#7D6656; --unsure-bg:#F4ECE4; --unsure-tx:#4A3A2E;
+  --about:#F5E9DC; --demo:#3A2A20; --off:#6B5A4D;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* 樣張切換列（不屬於產品畫面，列印時不印） */
+.demo{background:var(--demo);color:#fff;font-size:14px}
+.demo .wrap{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-top:8px;padding-bottom:8px}
+.demo a{display:inline-flex;align-items:center;min-height:44px;color:white;margin-left:auto}
+.demo a[hidden]{display:none}
+
+/* ===== 頁首：依分級三種樣子 ===== */
+.hero{padding-top:20px;padding-bottom:4px}
+.hello{display:inline-block;background:var(--pri-weak);color:var(--pri-ink);font-weight:700;font-size:13px;letter-spacing:.12em;padding:3px 12px;border-radius:999px;margin:0}
+.tier{margin-top:10px;border-radius:18px;padding:16px 16px 14px}
+.tier h1{font-size:23px;line-height:1.45;margin:0 0 8px}
+.tier .body{margin:0;font-size:15.5px}
+.tier .next{margin:12px 0 0;padding-top:10px;border-top:1px dotted currentColor;font-size:15px;display:flex;gap:8px}
+.tier .next b{flex:none}
+/* 高：白卡＋主色粗左邊線，標題主色 */
+.t-high{background:var(--surface);border-left:6px solid var(--pri);box-shadow:0 1px 0 var(--line),0 4px 14px rgba(122,42,6,.08)}
+.t-high h1{color:var(--pri-ink)}
+.t-high .next{border-color:var(--line)}
+/* 中：虛線框、淡米底，「目前傾向還不明顯」做成虛線小標 */
+.t-mid{background:#FFFBF6;border:2px dashed var(--unsure-bd)}
+.t-mid h1{color:var(--text)}
+.unsure{display:inline-block;margin:2px 0 0;padding:0 8px;border:1.5px dashed var(--unsure-bd);border-radius:8px;background:var(--unsure-bg);color:var(--unsure-tx);font-size:16px;font-weight:700;line-height:1.75;white-space:nowrap}
+.t-mid .next{border-color:var(--unsure-bd)}
+/* 低：平實的米色面，沒有強調色框；相對較高的方向用深字粗體 */
+.t-low{background:var(--about)}
+.t-low h1{font-size:21px;color:var(--text);font-weight:700}
+.t-low h1 .rel{color:var(--pri-ink);font-weight:800}
+.t-low .next{border-color:#CDBBAA}
+/* 看不出方向 */
+.t-cards{background:var(--surface);border:2px solid var(--line)}
+.t-cards h1{color:var(--text);font-size:22px}
+.fixed-phrase{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+
+/* 中性補充說明（likes_note／dislike_neutral_note） */
+.softnote{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);font-size:14.5px;color:var(--text);display:flex;gap:8px}
+.softnote .ic{flex:none;color:var(--muted);font-weight:700}
+
+/* 報告段落標題 */
+h2.sec{font-size:20px;line-height:1.4;margin:28px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--pri-ink);color:var(--text)}
+.secnote{margin:6px 0 10px;font-size:14px;color:var(--muted)}
+.card{background:var(--surface);border-radius:16px;padding:6px 14px;box-shadow:0 1px 0 var(--line),0 4px 14px rgba(122,42,6,.06)}
+
+/* 一覽表 */
+.score{min-width:0;margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--surface);color:var(--text);font-size:15px}
+.score small,.score-note{display:block;color:var(--muted);font-size:14px}
+.score progress{display:block;appearance:none;border:0;border-radius:6px;overflow:hidden;width:100%;height:8px;margin:4px 0;background:var(--line2);color:var(--pri)}
+.score progress::-webkit-progress-bar{background:var(--line2)}
+.score progress::-webkit-progress-value{background:var(--pri)}
+.score progress::-moz-progress-bar{background:var(--pri)}
+.score-list{list-style:none;margin:0}
+.score-list li{padding:10px 0;border-bottom:1px solid var(--line2)}
+.score-list li:last-child{border:0}
+.score-list .score{padding:0}
+.score-list .tm{white-space:normal;margin-left:6px}
+.score-note{margin:4px 0 0}
+@media (min-width:560px){
+  .score-list li{display:grid;grid-template-columns:2fr 3fr;gap:4px 12px;align-items:start}
+  .score-list .score{margin:0}
+  .score-note{grid-column:1/-1}
+}
+table.toc{width:100%;border-collapse:collapse;font-size:15px}
+.toc th,.toc td{text-align:left;vertical-align:top;padding:8px 4px;border-bottom:1px solid var(--line2)}
+.toc tr:last-child td{border-bottom:0}
+.toc th{font-size:13px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line)}
+.toc td.dn{font-weight:700;width:34%}
+.toc a{color:var(--pri-ink);font-weight:700;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.toc .gl{display:block;padding:2px 0}
+.toc .gl+.gl{border-top:1px dotted var(--line)}
+.toc .ct{color:var(--muted);font-size:13.5px}
+.toc .gl .ct{white-space:nowrap}
+.tm{display:inline-block;font-size:12.5px;font-weight:700;padding:0 6px;border:1.5px solid;border-radius:6px;margin:0 4px 2px 0;line-height:1.6;white-space:nowrap}
+.tm-p,.tm-like{color:var(--like-tx);border-color:var(--like-bd);background:var(--like-bg)}
+.tm-g,.tm-dis{color:var(--dis-tx);border-color:var(--dis-bd);background:var(--dis-bg)}
+.tm-unsure{color:var(--unsure-tx);border-color:var(--unsure-bd);background:var(--unsure-bg);border-style:dashed}
+.multi{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--pri);background:var(--surface);border-radius:0 12px 12px 0;font-size:15px}
+
+/* 特質摘要 */
+.trait{background:var(--surface);border-radius:16px;padding:14px;border:2px solid var(--line)}
+.trait ul{margin:0;padding-left:20px}
+.trait li{margin:2px 0;font-size:15.5px}
+.passion{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--pri-weak);color:var(--fit-tx);font-size:15px;font-weight:700}
+.tnote{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+
+/* 特別留意（加註照原文） */
+.flag{list-style:none;margin:0;padding:0}
+.flag>li{padding:10px 0;border-bottom:1px solid var(--line2)}
+.flag>li:last-child{border-bottom:0}
+.flag .who{font-weight:700;display:block}
+.flag .who small{font-weight:400;color:var(--muted);font-size:13.5px}
+.call{display:flex;gap:8px;margin-top:6px;padding:7px 10px;border-radius:10px;border:2px solid;font-size:14.5px;line-height:1.6}
+.call svg{flex:none;width:20px;height:20px;margin-top:2px}
+.call b{font-size:13.5px;margin-right:4px;white-space:nowrap}
+.c1{background:var(--n1-bg);border-color:var(--n1-bd);color:var(--n1-tx)}
+.c2{background:var(--n2-bg);border-color:var(--n2-bd);color:var(--n2-tx)}
+.c3{background:var(--n3-bg);border-color:var(--n3-bd);color:var(--n3-tx)}
+/* v6：三種加註各占一列、依序上下排（學院 → 師資 → 本校偏向） */
+.notes{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.notes .call{margin-top:0}
+.call>div{min-width:0}
+.legend{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:0 6px;border:1.5px solid;border-radius:6px;white-space:nowrap}
+
+/* 方向章節：方向卡依分級三種樣子 */
+.chap{margin-top:30px;scroll-margin-top:8px}
+.dircard{border-radius:20px;padding:16px 16px 14px;margin:0 0 10px}
+.dircard .lbl{margin:0;font-size:13px;letter-spacing:.1em;font-weight:700}
+.dircard h2{margin:2px 0 4px;font-size:25px;line-height:1.3}
+.dircard p{margin:0;font-size:15px}
+.dircard .gls{margin:10px 0 0;padding:8px 12px;border-radius:10px;font-size:14.5px}
+.d-high{background:linear-gradient(135deg,#7A2A06,#A33A0B);color:#fff}
+.d-high .gls{background:rgba(255,255,255,.14)}
+.d-mid{background:var(--surface);color:var(--text);border:2px dashed var(--unsure-bd)}
+.d-mid h2{color:var(--pri-ink)}
+.d-mid .lbl{color:var(--unsure-tx)}
+.d-mid .lbl span{display:inline-block;border:1.5px dashed var(--unsure-bd);background:var(--unsure-bg);border-radius:6px;padding:0 6px;letter-spacing:.04em}
+.d-mid .gls{background:var(--bg)}
+.d-low{background:var(--surface);color:var(--text);border:1.5px solid #CDBBAA}
+.d-low h2{color:var(--pri-ink)}
+.d-low .lbl{color:var(--muted)}
+.d-low .gls{background:var(--bg)}
+
+/* ===== 喜好清單：喜歡／厭惡並列、同份量 ===== */
+.lk{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 12px}
+@media (min-width:560px){.lk{grid-template-columns:1fr 1fr}}
+.lk section{border:2px solid;border-radius:12px;padding:9px 12px 10px}
+.lk h3{margin:0 0 3px;font-size:15px;line-height:1.5;display:flex;gap:6px;align-items:flex-start}
+.lk h3 .ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:14px;line-height:1;margin-top:2px;border:1.5px solid currentColor;font-weight:800}
+.lk p{margin:0;font-size:14.5px;line-height:1.65}
+.lk p b{font-weight:800}
+.lk .none{font-size:14px}
+.lk .k-like{background:var(--like-bg);border-color:var(--like-bd);color:var(--like-tx)}
+.lk .k-dis{background:var(--dis-bg);border-color:var(--dis-bd);color:var(--dis-tx)}
+
+/* 科系群 */
+.gcard{background:var(--surface);border-radius:16px;padding:14px 14px 12px;margin:0 0 14px;box-shadow:0 1px 0 var(--line),0 4px 14px rgba(122,42,6,.07);scroll-margin-top:8px}
+.gcard h3{margin:0;font-size:20px;line-height:1.4;color:var(--pri-ink)}
+.gcard .gd{margin:2px 0 8px;color:var(--muted);font-size:15px}
+.gd b{color:var(--text);white-space:nowrap}
+.one{border-left:3px solid var(--muted);padding:2px 0 2px 10px;font-size:14px;margin:0 0 10px}
+.pair{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 10px}
+@media (min-width:560px){.pair{grid-template-columns:1fr 1fr}}
+.side{border:2px solid;border-radius:12px;padding:9px 11px}
+.side h4{margin:0 0 4px;font-size:14.5px;line-height:1.5;display:flex;gap:6px;align-items:flex-start}
+.side ul{list-style:none;margin:0;padding:0}
+.side li{font-size:14.5px;line-height:1.65;padding:2px 0}
+.side .fn{display:inline-block;font-size:12.5px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin:0 4px 2px 0;line-height:1.6}
+.side .none{font-size:14px;margin:0}
+.s-fit{background:var(--fit-bg);border-color:var(--fit-bd);color:var(--fit-tx)}
+.s-gap{background:var(--gap-bg);border-color:var(--gap-bd);color:var(--gap-tx)}
+
+/* 地區分頁標籤 */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0 4px;padding:0;border:0;min-width:0}
+@media (min-width:560px){.seg{grid-template-columns:repeat(6,1fr)}}
+.seg legend{font-size:13px;color:var(--muted);font-weight:700;padding:0;margin-bottom:4px}
+.seg label{position:relative;text-align:center;cursor:pointer;min-width:0}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;font-size:14.5px;border:1.5px solid var(--pri-ink);border-radius:10px;background:#fff;color:var(--pri-ink);font-weight:700}
+.seg input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg input:checked+span::before{content:"✓ "}
+.seg input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.seg input:disabled+span{color:var(--off);border-color:#CDBBAA;border-style:dashed;background:transparent;text-decoration:line-through;cursor:not-allowed;font-weight:400}
+.rg{margin:12px 0 0}
+.rg h5{margin:0;font-size:13.5px;letter-spacing:.12em;color:var(--pri-ink);font-weight:700;border-bottom:1px dotted var(--line);padding-bottom:2px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.rows .d{font-weight:700;font-size:15.5px}
+.rows .s{grid-column:1/2;font-size:14.5px}
+.rows .c{grid-row:1/3;grid-column:2/3;font-size:13.5px;color:var(--muted);text-align:right;white-space:nowrap}
+.rows .x{grid-column:1/3;font-size:13.5px;color:var(--muted)}
+.rows .n{grid-column:1/3}
+.rg-off,.rg-more,.rows li.more{display:none}
+.expand{width:100%;margin-top:10px;min-height:46px;border-radius:12px;border:2px dashed var(--pri);background:transparent;color:var(--pri-ink);font-weight:700;cursor:pointer}
+.empty{padding:10px 12px;border-radius:10px;border:1.5px dashed var(--unsure-bd);font-size:14.5px;margin-top:8px}
+.gf{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+/* v1.6 分支：狀態一律有文字標籤（可以先看／其他分支），不只靠顏色 */
+.bnote{margin:10px 0 2px;font-size:14.5px;font-weight:700;color:var(--pri-ink)}
+.br{margin:10px 0 0;border:1.5px solid var(--line);border-radius:12px;padding:4px 10px 8px;background:#fff;min-width:0}
+.br-pref{border:2px solid var(--pri)}
+.br>summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;font-weight:700}
+.br>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.br h4{margin:6px 0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:16px}
+.bn{font-size:16px;color:var(--pri-ink);overflow-wrap:anywhere}
+.bm{font-size:13.5px;color:var(--muted);font-weight:400}
+.btag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:700;border:1.5px solid var(--pri-ink);color:var(--pri-ink);background:#fff}
+.br-pref .btag{background:var(--pri);border-color:var(--pri);color:#fff}
+.bd{margin:2px 0 4px;font-size:14px;color:var(--muted)}
+.none2{margin:4px 0;font-size:13.5px;color:var(--muted)}
+
+/* ===== v7：這類工作目前的薪資行情（群卡最後一段；其他科系群內預設收合） ===== */
+.sal{margin:14px 0 0;border-top:2px solid var(--line);padding-top:10px}
+/* v8：整條標題列就是收合鈕（標題＋計數＋箭頭） */
+.sal-h{margin:0}
+.sal-tg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--pri-ink);background:#fff;color:var(--text);text-align:left;cursor:pointer}
+.sal-t{font-size:15.5px;font-weight:700;line-height:1.5}
+.sal-c{display:block;font-size:13.5px;font-weight:700;color:var(--pri-ink)}
+.nw{white-space:nowrap}
+.chev{flex:none;font-size:22px;line-height:1;color:var(--pri-ink)}
+.sal-tg[aria-expanded="true"]{border-radius:12px 12px 0 0;background:#FFFAF5}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sal-b{padding:4px 2px 0}
+.sal-how{margin:4px 0 6px;font-size:13.5px;color:var(--muted)}
+.jobs{list-style:none;margin:0;padding:0}
+.jobs>li{padding:9px 0;border-bottom:1px solid var(--line2)}
+.jobs>li:last-child{border-bottom:0}
+.jt{font-weight:700;font-size:15.5px;line-height:1.5}
+.fl{display:inline-block;font-size:12.5px;font-weight:700;padding:0 6px;border:1.5px solid;border-radius:6px;margin:0 0 2px 6px;line-height:1.6;white-space:nowrap;vertical-align:1px}
+.fl-few{background:var(--n1-bg);border-color:var(--n1-bd);color:var(--n1-tx)}
+.fl-self{background:var(--dis-bg);border-color:var(--dis-bd);color:var(--dis-tx)}
+.fl0{margin-left:0}
+.fl-pre{margin:0 4px 2px 0}
+.fl-etc{background:#fff;border-color:var(--unsure-bd);color:var(--unsure-tx);border-style:dashed}
+.rng{display:grid;grid-template-columns:1fr;gap:2px;margin:4px 0 0}
+@media (min-width:560px){.rng{grid-template-columns:1fr 1fr;gap:8px}}
+.rng div{font-size:14.5px;line-height:1.6}
+.rng dt{display:inline;font-size:13.5px;color:var(--muted);font-weight:700}
+.rng dt::after{content:"："}
+.rng dd{display:inline;margin:0}
+.rng .num{font-weight:700;font-variant-numeric:tabular-nums}
+.rng .yr{color:var(--muted);font-size:13.5px}
+.rng .na{color:var(--muted)}
+.jn{margin:6px 0 0;padding:6px 9px;border-radius:8px;background:var(--bg);font-size:14px;line-height:1.7;color:var(--text)}
+.sup{margin:6px 0 0;padding:6px 9px;border-left:3px solid var(--unsure-bd);background:var(--bg);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.6;color:var(--text)}
+.sup+.sup{margin-top:4px}
+.sup b,.sup .num{font-weight:700}
+.sup .k{color:var(--muted)}
+.sup a{color:var(--pri-ink);font-weight:700;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:24px}
+/* v9：公務員俸表小表。≥560px 是一般表格；手機上每個考試別一張小卡、每格前面標欄名（data-l） */
+.civil{margin:10px 0 4px;padding:10px 10px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.cpt{margin:0 0 6px;font-size:15px;line-height:1.5;color:var(--text)}
+.cpt-t{width:100%;border-collapse:collapse;font-size:14.5px}
+.cpt-t th,.cpt-t td{text-align:left;vertical-align:top;padding:6px;border-bottom:1px solid var(--line)}
+.cpt-t thead th{font-size:13px;color:var(--muted)}
+.cpt-t tbody th{font-weight:700;white-space:nowrap}
+.cpv .num{font-weight:700;font-variant-numeric:tabular-nums}
+.cpn{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+.cpf{display:block;margin-top:2px}
+.cpf .fl{margin:0 4px 2px 0}
+.cpe{margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--text)}
+.cpe+.cps{margin-top:2px}
+.cps{margin:6px 0 0;font-size:13.5px;line-height:1.6}
+.cps a{color:var(--pri-ink);font-weight:700;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:24px}
+.supfl .fl{margin:0 4px 2px 0}
+@media (max-width:559px){
+  .cpt-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cpt-t,.cpt-t tbody,.cpt-t tr,.cpt-t th,.cpt-t td{display:block}
+  .cpt-t tr{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin:0 0 8px}
+  .cpt-t tbody th{border-bottom:1px dotted var(--line);padding:6px 0;font-size:15px}
+  .cpt-t td{display:grid;grid-template-columns:4.6em 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2)}
+  .cpt-t td:last-child{border-bottom:0}
+  .cpt-t td::before{content:attr(data-l);font-size:13.5px;font-weight:700;color:var(--muted)}
+}
+.disc{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--text)}
+.otherbox .sal{margin:6px 0 10px;border-top:1px dotted var(--ind);padding-top:6px}
+.otherbox .sal-tg{border-color:var(--ind)}
+.otherbox .sal-c,.otherbox .chev{color:var(--ind)}
+.otherbox .sal-t{font-size:14.5px}
+.otherbox li{margin-bottom:6px}
+.otherbox{background:var(--ind-weak);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.otherbox h3{margin:0 0 6px;font-size:16px;color:var(--ind)}
+.otherbox ul{margin:0;padding-left:18px;font-size:14.5px}
+.alsobox{border:2px dashed #C9A27E;border-radius:16px;padding:12px 14px;margin:24px 0 0}
+.alsobox h2{font-size:18px;margin:0 0 4px}
+.alsobox p{margin:0 0 6px;color:var(--muted);font-size:14.5px}
+.alsobox ul{margin:0;padding-left:20px}
+
+/* ===== 14 張方向卡：手機單欄清單、≥640px 兩欄；固定順序 ===== */
+.tcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:640px){.tcards{grid-template-columns:1fr 1fr}}
+.tcards li{display:flex}
+.tcard{position:relative;display:grid;align-content:start;grid-template-columns:26px 1fr;gap:2px 10px;width:100%;padding:12px 12px 12px 10px;min-height:64px;background:var(--surface);border:1.5px solid #9C8371;border-radius:14px;cursor:pointer}
+.tcard input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--pri);cursor:pointer}
+.tcard .nm{font-size:17px;font-weight:700;color:var(--pri-ink);line-height:1.5}
+.tcard .ds{grid-column:2;font-size:14px;color:var(--muted);line-height:1.6}
+.tcard .on{grid-column:2;display:none;font-size:13.5px;font-weight:700;color:var(--pri-ink)}
+.tcard.sel{border:2px solid var(--pri);background:#FFFAF5;padding:11.5px 11.5px 11.5px 9.5px}
+.tcard.sel .on{display:block}
+.tcard.off{cursor:not-allowed}
+.tcard.off .nm,.tcard.off .ds{color:var(--off)}
+.tcard:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.tnote-dis{grid-column:1/3;margin-top:6px;display:flex;gap:6px;padding:5px 8px;border:1.5px solid var(--dis-bd);border-radius:8px;background:var(--dis-bg);color:var(--dis-tx);font-size:13.5px;line-height:1.55}
+.tnote-dis .ic{flex:none;font-weight:800}
+.tnote-dis b{font-weight:800}
+.cnt{font-weight:700;margin:8px 0}
+.go{margin:14px 0 0;width:100%;min-height:52px;border-radius:14px;border:0;background:var(--pri);color:#fff;font-weight:800;font-size:16.5px;cursor:pointer}
+.go:disabled{background:#8A7262;cursor:not-allowed}
+
+/* 下一步 */
+.nx{list-style:none;margin:0;padding:0}
+.nx>li{border-bottom:1px solid var(--line2)}
+.nx>li:last-child{border-bottom:0}
+.nx a,.nx button{display:grid;grid-template-columns:1fr 24px;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 0;min-height:56px;background:none;border:0;color:var(--text);text-decoration:none;cursor:pointer}
+.nx .nxt{padding:10px 0;min-height:56px}
+.nx b{display:block;font-size:16px}
+.nx small{display:block;font-size:14px;color:var(--muted)}
+.nx i{font-style:normal;color:var(--pri);font-size:20px}
+.alld{margin:0 0 10px;padding-left:20px;font-size:14.5px}
+
+/* 收入與出路提醒 */
+.income{margin-top:24px;background:var(--n1-bg);border:2px solid var(--n1-bd);color:var(--n1-tx);border-radius:16px;padding:12px 14px}
+.income h2{margin:0 0 4px;font-size:17px;display:flex;gap:6px;align-items:center}
+.income p{margin:0;font-size:15px}
+
+/* ===== 測試版 v2（score15）：組合標示、入門小步驟、把握／探索小區、這行的代價、入行條件、群介紹 ===== */
+.combo{margin:10px 0 0;padding:8px 12px;border-radius:10px;font-size:14.5px;line-height:1.65}
+.combo .ctag{display:inline-block;font-size:13px;font-weight:800;padding:0 8px;border-radius:6px;margin:0 6px 2px 0;border:1.5px solid currentColor;white-space:nowrap}
+.d-high .combo{background:rgba(255,255,255,.14)}
+.d-mid .combo,.d-low .combo,.d-self .combo{background:var(--bg)}
+.combo ul{margin:4px 0 0;padding-left:20px}
+.d-self{background:var(--surface);color:var(--text);border:2px solid var(--pri)}
+.d-self h2{color:var(--pri-ink)}
+.d-self .lbl{color:var(--pri-ink)}
+.d-self .gls{background:var(--bg)}
+.gintro{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--bg);font-size:15px;line-height:1.75}
+.gintro b{display:block;font-size:13.5px;color:var(--pri-ink)}
+.cost{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#FFFCF8}
+.cost h4{margin:0 0 4px;font-size:15.5px;line-height:1.5}
+.cost ul{margin:0;padding-left:20px}
+.cost li{font-size:14.5px;line-height:1.65;padding:2px 0}
+.cost .src{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.cost .fn2{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.cost .empty2{margin:0;font-size:14.5px}
+.cnotes,.cost ul.cnotes{list-style:none;margin:0 0 8px;padding:0}
+.cnotes li{display:flex;gap:6px;margin:0 0 6px;padding:6px 9px;border:1.5px solid var(--dis-bd);border-radius:8px;background:var(--dis-bg);color:var(--dis-tx);font-size:14px;line-height:1.6}
+.cnotes .ic{flex:none;font-weight:800}
+.entry{margin:8px 0 0;font-size:14.5px;line-height:1.65}
+.entry small{display:block;font-size:12.5px;color:var(--muted)}
+.lk ul{margin:0;padding-left:18px}
+.lk li{font-size:14.5px;line-height:1.65}
+.minibox{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;margin:24px 0 0}
+.minibox h2{font-size:18px;margin:0 0 4px}
+.minibox>p{margin:0 0 8px;color:var(--muted);font-size:14.5px}
+.minibox ul.dl{margin:0;padding-left:20px}
+.minibox ul.dl>li{margin:0 0 8px}
+.minibox .cnotes,.alsobox .cnotes{margin-top:4px}
+.minibox .lkline,.alsobox .lkline{display:block;font-size:14px;color:var(--like-tx)}
+.conf{border-color:var(--n3-bd);background:var(--n3-bg);color:var(--n3-tx)}
+.conf>p{color:var(--n3-tx)}
+.explore{border-style:dashed;border-color:var(--unsure-bd)}
+.tcard.ro{cursor:default;grid-template-columns:1fr}
+.tcard.ro .ds,.tcard.ro .tnote-dis{grid-column:1}
+.banner{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--n1-bg);border:2px solid var(--n1-bd);color:var(--n1-tx);font-size:15px}
+.qbanner{border-style:dashed;overflow-wrap:anywhere}
+.qlabel{display:inline-block;margin-right:8px;padding:0 8px;border:1.5px solid currentColor;border-radius:999px;font-size:13px}
+
+/* 固定說明區 */
+.about{background:var(--about);border-radius:20px 20px 0 0;margin-top:28px;border-top:2px solid var(--pri-ink)}
+.about .wrap{padding-top:18px;padding-bottom:30px}
+.about h2{font-size:17px;margin:0 0 8px}
+.about .key{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.about .key li{background:#fff;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.65}
+.about .must{font-weight:700}
+.about details{background:#fff;border-radius:12px;padding:0 12px;margin:0 0 8px}
+.about summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer;font-size:15px}
+.about details p{font-size:14px;margin:0 0 10px;line-height:1.7}
+
+/* ===== 列印（沿用 v4，加上 v5 元件） ===== */
+@media print{
+  @page{margin:14mm 12mm}
+  .demo,.seg,.expand,.nx i,.go,.cnt{display:none!important}
+  .rg-off,.rg-more{display:block!important}
+  .rows li.more{display:grid!important}
+  .chev{display:none!important}
+  .sal-tg{border:0;padding:0;min-height:0}
+  .sal-b[hidden]{display:block!important}
+  .jobs>li,.sup{break-inside:avoid}
+  .alld[hidden]{display:block!important}
+  body{background:#fff;font-size:11pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card,.gcard,.trait,.t-high{box-shadow:none;border:1px solid #CDBBAA}
+  .gcard{break-inside:auto}
+  .rows li,.side,.flag>li,.dircard,.lk section,.tcards li,.tier{break-inside:avoid}
+  .dircard{break-after:avoid}
+  .tcards{grid-template-columns:1fr 1fr}
+  .about{border-radius:0}
+  a{color:inherit!important;text-decoration:none}
+  .toc a{min-height:0}
+  .nx a,.nx button{min-height:0}
+}
+</style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="web.css">
+<script nomodule>
+window.deptMatchTooOld = true;
+document.addEventListener("DOMContentLoaded", function () {
+  var host = document.getElementById("welcome") || document.getElementById("app");
+  var p = document.createElement("p");
+  p.className = "boot boot-error";
+  p.setAttribute("role", "alert");
+  p.appendChild(document.createTextNode("這個瀏覽器太舊，請改用新版 Chrome、Edge、Safari 或 Firefox。"));
+  if (host) host.insertBefore(p, host.firstChild);
+});
+</script>
+</head>
+<body>
+<noscript><p class="boot boot-error">這份測驗需要開啟瀏覽器的 JavaScript 才能作答。請在瀏覽器設定裡開啟 JavaScript，再重新整理這一頁。</p></noscript>
+
+<nav class="demo" aria-label="試用版"><div class="wrap"><b>試用版結果</b><a id="back-answers" hidden>回上一頁改答</a><a href="./">重新作答</a></div></nav>
+<header class="wrap hero" id="mast"></header>
+<main class="wrap" id="app"></main>
+<footer class="about"><div class="wrap" id="about"></div></footer>
+<script src="api.js"></script>
+<script>
+// v9 展開全部方向時使用的公共名稱與說明。
+const ALL_DIRECTIONS = [
+  {
+    "direction_name": "人文與語文",
+    "direction_description": "讀文學、歷史、哲學、宗教和各國語言，理解人與文化。"
+  },
+  {
+    "direction_name": "藝術與表演",
+    "direction_description": "畫畫、音樂、戲劇、舞蹈等創作與演出。"
+  },
+  {
+    "direction_name": "設計與建築",
+    "direction_description": "把想法變成看得見、用得到的作品：視覺、產品、空間、建築、景觀。"
+  },
+  {
+    "direction_name": "傳播與媒體",
+    "direction_description": "新聞、廣告、廣電、影視、出版與圖書資訊。"
+  },
+  {
+    "direction_name": "社會與心理",
+    "direction_description": "研究人和社會怎麼運作：心理、社會、地理、區域研究、社會工作。"
+  },
+  {
+    "direction_name": "法律與政治",
+    "direction_description": "法律、政治、外交、公共行政與政策。"
+  },
+  {
+    "direction_name": "商業管理與經濟",
+    "direction_description": "企業經營、會計、財務金融、行銷、國際貿易、經濟。"
+  },
+  {
+    "direction_name": "數理與自然科學",
+    "direction_description": "數學、統計、物理、化學、地球科學、環境科學。"
+  },
+  {
+    "direction_name": "生命科學與農業",
+    "direction_description": "生物、生命科學、生技、農林漁牧、獸醫、食品。"
+  },
+  {
+    "direction_name": "資訊",
+    "direction_description": "寫程式、資訊工程、資訊管理、人工智慧、資料科學、網路通訊應用。"
+  },
+  {
+    "direction_name": "工程",
+    "direction_description": "電機電子、機械、化工材料、土木、環工、工業工程等動手解決技術問題，也包括開船、開飛機等操作交通工具。"
+  },
+  {
+    "direction_name": "醫藥衛生與護理",
+    "direction_description": "醫學、牙醫、藥學、護理、醫技、復健、公共衛生、營養、長照。"
+  },
+  {
+    "direction_name": "教育",
+    "direction_description": "教學、教育研究、幼兒教育與保育、特殊教育。"
+  },
+  {
+    "direction_name": "觀光餐旅、休閒與運動",
+    "direction_description": "餐飲、旅館、觀光休閒、美容造型、體育與運動。"
+  }
+];
+let result;
+
+/* ===== 本團隊撰寫的固定說明與元件文字（非樣本資料） ===== */
+const FIX = {
+  explore:"這是一個探索用的工具，不是考試，也不是能力測驗。興趣會隨經驗改變，可以隔一段時間（例如一個學期後）再做一次，看看有沒有不同。",
+  source:"資料來源：教育部「大專校院一覽表」114 學年度，依「政府資料開放授權條款－第 1 版」利用。方向與科系群的歸類是本團隊依官方資料加工整理，非教育部提供或背書。",
+  likeHead:"你也選了喜歡",
+  disHead:"可以先多了解的地方",
+  likeNone:"這個方向這次沒有對到你在喜好清單選了喜歡的項目。",
+  disNone:"這個方向這次沒有需要特別提醒的地方。",
+  dirLabel:{"高":"興趣相近的方向","中":"目前傾向還不明顯","低":"相對比較高的方向"},
+  selfLabel:"你自己挑選、想細看的方向",
+  selfHeading:"你自己挑選、想細看的方向",
+  /* 組合標示（規格 4.6 的組合名稱；說明句一律用引擎的 combo_text） */
+  comboTag:{pursue:"喜歡，也有點把握",develop:"喜歡，還在練",unknown:"喜歡，把握還不知道"},
+  costHead:"這行的代價",
+  entryHead:"入行條件：",
+  introHead:"這一行在做什麼",
+  exploreHead:"還可以探索",
+  noteIc:"！",
+  salHead:"這類工作目前的薪資行情",
+  salHow:"每個職務列出月薪範圍（低～高），括號內是資料的年資段。數字照資料原值，不是平均，也不是預測。",
+  salNA:"沒有資料",
+  salInternal:"薪資資料只在內部原型使用。",
+  salJobBankNoLink:"來源網址屬人力銀行網站，依規定不放連結。",
+  civilSrc:"來源：行政院人事行政總處 公務人員俸額表、公務人員專業加給表(二)",
+  /* 老闆指定的固定句。日期出處：civil_pay 本俸兩筆（item＝本俸）的 source_type 原文「表內附則「本表自114年1月1日生效」」
+     （data/scoring_v1.4 → 補充檔 薪資補充_冷門職務_v0.4.csv 本俸列「來源性質」）。source_type 全文依指示不顯示，所以這句寫死在頁面上。 */
+  civilEff:"本俸表自 114 年 1 月 1 日生效。",
+  /* 標記說明（本團隊撰寫；只列出這一群出現的標記） */
+  flagDesc:{"樣本偏少":"資料筆數較少，數字可能不穩","公司自述":"數字是公司自己公布的","只有一段年資的資料":"只查到其中一段年資","資料不足":"資料太少，沒有範圍","查不到公開資料":"沒有找到公開的補充資料",
+    "官方調查，含資深人員的平均":"政府調查的平均月薪，資深人員也算在內，不是起薪","公務員俸表":"公務員薪資依政府俸表，表格在本區最下方","媒體轉述":"數字來自媒體轉述，不是原始公告"}
+};
+/* 標記的樣子：老闆特別要看得到的兩種用實線色框，其餘用虛線框；一律有文字 */
+const FLAG_CLASS = {"樣本偏少":"fl-few","公司自述":"fl-self"};
+/* 人力銀行網域：依派工單不放連結 */
+const JOB_BANK = /(^|\.)(104\.com\.tw|1111\.com\.tw|yes123\.com\.tw|518\.com\.tw|cakeresume\.com|yourator\.co)$/i;
+const FIT_LABEL_DEFAULT = "跟你的做事風格或在乎的事也相近";
+const GAP_LABEL = "要留意的落差";
+const REG_ORDER = ["北部","中部","南部","東部","離島"];
+const PP_ORDER = ["公立","私立"];
+const QUALITY_LABEL = {quality_junk:"作答提醒", quality_remind:"小提醒"};
+const CLASS_LIMIT = 10;
+const FILTER_FIELD = {reg:"region", pp:"public_private", sys:"school_system"};
+const FILTER_LEGEND = {reg:"依地區看", pp:"依公私立看", sys:"依學校類型看"};
+const BR_TAG = {preferred:"可以先看", other:"其他分支"};
+function unitOK(u,f){return (!f.reg||u.region===f.reg)&&(!f.pp||u.public_private===f.pp)&&(!f.sys||u.school_system===f.sys);}
+/* 一個分支（code＝null 表示整群）底下的科系類與系；篩選後沒有系就寫「這個條件下沒有系」 */
+/* limit＝true：每個科系類預設只列前 CLASS_LIMIT 個系，其餘用按鈕展開（篩選後的數字跟著變；列印時全部印出） */
+function classesHTML(g,code,f,total,limit){
+  const cs=g.classes.filter(c=>code===null||c.branch_code===code);
+  if(!cs.length) return `<p class="empty">${g.units_omitted>0?`樣張沒有列出這一支的系${total?`（正式版會列出 ${total} 個）`:""}。`:"這一支目前沒有系。"}</p>`;
+  const parts=cs.map(c=>({c,xs:c.units.filter(u=>unitOK(u,f))}));
+  if(!parts.some(p=>p.xs.length)) return `<p class="empty">這個條件下沒有系</p>`;
+  return parts.map(({c,xs})=>{
+    if(!xs.length) return `<div class="rg"><h5>${esc(c.class_name)}</h5><p class="none2">這個條件下沒有系</p></div>`;
+    const key=g.group_code+"|"+c.class_code, cut=limit&&xs.length>CLASS_LIMIT, open=!!st.more[key];
+    const rows=xs.map((u,i)=>rowHTML({u},cut&&!open&&i>=CLASS_LIMIT)).join("");
+    const btn=cut?`<button type="button" class="expand" data-more="${esc(key)}" aria-expanded="${open}">${open?`收合，只看前 ${CLASS_LIMIT} 個系`:`再看其餘 ${xs.length-CLASS_LIMIT} 個系`}</button>`:"";
+    return `<div class="rg"><h5>${esc(c.class_name)}<span class="bm">　${xs.length} 個系</span></h5><ul class="rows">${rows}</ul>${btn}</div>`;
+  }).join("");
+}
+
+const IC_COLLEGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 1 8v2h22V8L12 2Zm-8 10v7H2v3h20v-3h-2v-7h-3v7h-3v-7h-4v7H7v-7H4Z"/></svg>';
+const IC_PROGRAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h12l4 4v14H4V3Zm2 2v14h12V8h-3V5H6Zm2 6h8v2H8v-2Zm0 4h8v2H8v-2Zm0-8h5v2H8V7Z"/></svg>';
+const IC_FACULTY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-9 2.2-9 5v3h18v-3c0-2.8-4.6-5-9-5Z"/></svg>';
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+/* 照原文顯示，只把「項目」加粗（不改字） */
+function hl(text,items){let h=esc(text);(items||[]).forEach(it=>{const q=esc("「"+it+"」");h=h.split(q).join("<b>"+q+"</b>");});return h;}
+function flatUnits(g){const a=[];g.classes.forEach(c=>c.units.forEach(u=>a.push({c,u})));return a;}
+function hasNote(u){return !!(u.note_college||u.note_faculty||u.note_program);}
+function hasLike(x){return !!(x.like_notes&&x.like_notes.text);}
+/* score15：dislike_notes 放的是方向層級的提醒句（共用代價題＋很不喜歡，最多 2 句），和 cost_notes 相同 */
+function notesOf(x){return (x.cost_notes&&x.cost_notes.length)?x.cost_notes:((x.dislike_notes&&x.dislike_notes.items)||[]);}
+function hasDis(x){return notesOf(x).length>0;}
+function cnotesHTML(list){return list.length?`<ul class="cnotes">${list.map(t=>`<li><span class="ic" aria-hidden="true">${FIX.noteIc}</span><span>${esc(t)}</span></li>`).join("")}</ul>`:"";}
+const st={reg:{},pp:{},sys:{},bopen:{},more:{},picked:new Set(),alld:false,sal:{}};
+
+function noteCalls(u){
+  let h="";
+  if(u.note_college) h+=`<div class="call c1">${IC_COLLEGE}<div><b>※ 學院加註</b>${esc(u.note_college)}</div></div>`;
+  if(u.note_faculty) h+=`<div class="call c2">${IC_FACULTY}<div><b>◎ 師資加註</b>${esc(u.note_faculty)}</div></div>`;
+  if(u.note_program) h+=`<div class="call c3">${IC_PROGRAM}<div><b>◇ 本校偏向加註</b>${esc(u.note_program)}</div></div>`;
+  return h?`<div class="notes">${h}</div>`:"";
+}
+function rowHTML(x,more){
+  const u=x.u;
+  return `<li${more?' class="more"':""}><span class="d">${esc(u.dept_name)}</span><span class="c">${esc(u.county)}</span><span class="s">${esc(u.school_name)}</span>
+  <span class="x">${esc(u.public_private)}・${esc(u.school_system)}・${esc(u.college)}</span>${hasNote(u)?`<span class="n">${noteCalls(u)}</span>`:""}</li>`;
+}
+function sideHTML(kind,label,items){
+  const fit=kind==="fit";
+  const body=items.length
+    ? `<ul>${items.map(t=>`<li><span class="fn">${esc(t.facet_name)}</span>${esc(t.text)}</li>`).join("")}</ul>`
+    : `<p class="none">這一群這次沒有列出${fit?"相近":"落差"}的項目。</p>`;
+  return `<section class="side ${fit?"s-fit":"s-gap"}"><h4><span aria-hidden="true">${fit?"◆":"▲"}</span><span>${esc(label)}：</span></h4>${body}</section>`;
+}
+function pairHTML(g){
+  const m=g.trait_marks||[], gp=g.trait_gaps||[];
+  if(!m.length && !gp.length) return "";
+  return `<div class="pair" role="group" aria-label="${esc(g.group_name)}：做事風格與在乎的事，相近與落差">`+
+    sideHTML("fit",g.trait_label||FIT_LABEL_DEFAULT,m)+sideHTML("gap",GAP_LABEL,gp)+`</div>`;
+}
+/* 喜歡／厭惡：任一邊有資料就兩邊都顯示，讓利弊同時看得到 */
+function likeDisHTML(x){
+  if(!hasLike(x)&&!hasDis(x)) return "";
+  const L=hasLike(x)?`<p>${hl(x.like_notes.text,x.like_notes.items)}</p>`:`<p class="none">${esc(FIX.likeNone)}</p>`;
+  const D=hasDis(x)?`<ul>${notesOf(x).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="none">${esc(FIX.disNone)}</p>`;
+  return `<div class="lk" role="group" aria-label="${esc(x.direction_name)}：喜好清單裡喜歡的項目與要先了解的地方">
+  <section class="k-like"><h3><span class="ic" aria-hidden="true">＋</span><span>${esc(FIX.likeHead)}</span></h3>${L}</section>
+  <section class="k-dis"><h3><span class="ic" aria-hidden="true">${FIX.noteIc}</span><span>${esc(FIX.disHead)}：</span></h3>${D}</section></div>`;
+}
+/* ===== v7 薪資行情：數字照原值加千分位，不換算、不合併；不顯示中位數 ===== */
+function fmt(n){return Number(n).toLocaleString("en-US");}
+function amt(lo,hi){
+  if(lo!=null&&hi!=null) return `<span class="num">${fmt(lo)}～${fmt(hi)}</span> 元／月`;
+  if(lo!=null||hi!=null) return `<span class="num">${fmt(lo!=null?lo:hi)}</span> 元／月`;
+  return null;
+}
+function segHTML(label,s){
+  const a=s?amt(s.low,s.high):null;
+  return `<div><dt>${label}</dt><dd>${a?a+(s.years?` <span class="yr">（${esc(s.years)}）</span>`:""):`<span class="na">${esc(FIX.salNA)}</span>`}</dd></div>`;
+}
+function linkHTML(u){
+  let url; try{url=new URL(u);}catch(e){return "";}
+  if(!/^https?:$/.test(url.protocol)) return "";
+  if(JOB_BANK.test(url.hostname)) return `<span class="k">${esc(FIX.salJobBankNoLink)}</span>`;
+  // 只有薪資補充的機關、學校與機構官網可點開。
+  if(!/(?:^|\.)(?:gov|edu)\.tw$/i.test(url.hostname) &&
+     !["www.cgmh.org.tw","www.cgs.org.tw","www.kmsh.org.tw","taipei.tzuchi.com.tw","www.cna.com.tw"].includes(url.hostname)) return "";
+  return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">來源網頁（另開新分頁）</a>`;
+}
+/* v9：來源標記（官方調查、公司自述、媒體轉述…）貼在那一筆補充旁邊，取自 supplements[].flags */
+function flagTags(fs,extra){ return (fs||[]).map(f=>`<span class="fl ${FLAG_CLASS[f]||"fl-etc"}${extra?" "+extra:""}">${esc(f)}</span>`).join(""); }
+function supHTML(s){
+  const a=amt(s.monthly_low,s.monthly_high);
+  const parts=[`<b>補充資料：</b>${a||esc(FIX.salNA)}${(s.flags||[]).length?` <span class="supfl">${flagTags(s.flags,"fl0")}</span>`:""}`];
+  if(s.figure_type) parts.push(`<span class="k">數字性質：</span>${esc(s.figure_type)}`);
+  if(s.source_type) parts.push(`<span class="k">來源性質：</span>${esc(s.source_type)}`);
+  if(s.data_date) parts.push(`<span class="k">資料時間：</span>${esc(s.data_date)}`);
+  const l=s.source_url?linkHTML(s.source_url):""; if(l) parts.push(l);
+  return `<p class="sup">${parts.join("｜")}</p>`;
+}
+/* 職務名稱旁只放職務層 flags（資料狀況類） */
+function jobHTML(j){
+  return `<li><div class="jt">${esc(j.job_title)}${flagTags(j.flags)}</div>
+  <dl class="rng">${segHTML("新人起薪",j.starting)}${segHTML("做幾年後",j.future)}</dl>`+
+  (j.job_note?`<p class="jn">${esc(j.job_note)}</p>`:"")+
+  (j.supplements||[]).map(supHTML).join("")+`</li>`;
+}
+/* v9：公務員俸表小表（civil_pay，每群一次）。欄：考試別｜合計｜本俸｜專業加給；不顯示各筆 source_type */
+const CIVIL_COLS = ["合計","本俸","專業加給"];
+function civilHTML(cp,key){
+  if(!cp||!(cp.items||[]).length) return "";
+  const exams=[]; cp.items.forEach(i=>{const e=i.exam||"（未分類）"; if(!exams.includes(e)) exams.push(e);});
+  const cell=(e,col)=>{
+    const its=cp.items.filter(i=>(i.exam||"（未分類）")===e && i.item===col);
+    if(!its.length) return `<td role="cell" data-l="${esc(col)}"><span class="na">${esc(FIX.salNA)}</span></td>`;
+    return `<td role="cell" data-l="${esc(col)}">`+its.map(i=>{
+      const a=amt(i.monthly_low,i.monthly_high);
+      let sub="";
+      if(col==="合計"&&i.figure_type){ const t=i.figure_type.replace(/^合計[：:]/,"").replace(/（[^（）]*）$/,""); sub=`<small class="cpn">${esc(t)}</small>`; }
+      return `<div class="cpv">${a?`<span class="nw">${a}</span>`:`<span class="na">${esc(FIX.salNA)}</span>`}${sub}<span class="cpf">${flagTags(i.flags,"fl0")}</span></div>`;
+    }).join("")+`</td>`;
+  };
+  /* 各筆來源連結（同網址合併；連結名稱依該網址對到的分項） */
+  const urls=[]; cp.items.forEach(i=>{ if(i.source_url && !urls.some(u=>u.url===i.source_url)) urls.push({url:i.source_url,items:new Set()}); const u=urls.find(u=>u.url===i.source_url); if(u) u.items.add(i.item); });
+  const links=urls.map(u=>{ const nm=u.items.has("本俸")?"公務人員俸額表":(u.items.has("專業加給")?"公務人員專業加給表(二)":"來源網頁");
+    const l=linkHTML(u.url); return l.startsWith("<a")?l.replace("來源網頁（另開新分頁）",esc(nm)+"（另開新分頁）"):l; }).filter(Boolean);
+  return `<div class="civil" role="group" aria-labelledby="cpt-${key}">
+  <h5 class="cpt" id="cpt-${key}">${esc(cp.job_title)}：公務員俸表</h5>
+  <table class="cpt-t" role="table"><thead><tr role="row"><th scope="col" role="columnheader">考試別</th>${CIVIL_COLS.map(c=>`<th scope="col" role="columnheader">${esc(c)}</th>`).join("")}</tr></thead>
+  <tbody>${exams.map(e=>`<tr role="row"><th scope="row" role="rowheader">${esc(e)}</th>${CIVIL_COLS.map(col=>cell(e,col)).join("")}</tr>`).join("")}</tbody></table>
+  <p class="cpe">${esc(FIX.civilEff)}</p>
+  <p class="cps">${esc(FIX.civilSrc)}${links.length?"｜"+links.join("｜"):""}</p></div>`;
+}
+/* v8：收合標題列的計數；v9：「公司自述」改依 supplements 的 flags（任一筆有就算這個職務 1 個） */
+function salCountText(sal){
+  const n=sal.jobs.length, a=sal.jobs.filter(j=>(j.flags||[]).includes("樣本偏少")).length,
+        b=sal.jobs.filter(j=>(j.supplements||[]).some(s=>(s.flags||[]).includes("公司自述"))).length;
+  const parts=[]; if(a) parts.push(`${a} 個樣本偏少`); if(b) parts.push(`${b} 個公司自述`);
+  return `（${n} 個職務${parts.length?"，其中 "+parts.join("、"):""}）`;
+}
+/* 同一段文字，但每個計數片語不在中間斷行（textContent 與 salCountText 完全相同） */
+function salCountHTML(sal){ return esc(salCountText(sal)).replace(/(\d+ 個(?:職務|樣本偏少|公司自述))/g,'<span class="nw">$1</span>'); }
+/* key：方向＋群代碼；全部預設收合（defOpen=false）。groupName：其他科系群時給讀屏的前綴 */
+function salaryHTML(sal,key,defOpen,groupName){
+  if(!sal||!(sal.jobs||[]).length) return "";
+  const open=st.sal[key]===undefined?defOpen:st.sal[key];
+  const allFlags=[...sal.jobs.flatMap(j=>[...(j.flags||[]),...(j.supplements||[]).flatMap(s=>s.flags||[])]),...((sal.civil_pay&&sal.civil_pay.items)||[]).flatMap(i=>i.flags||[])];
+  const used=[...new Set(allFlags)].filter(f=>FIX.flagDesc[f]);
+  const legend=used.length?`標記：${used.map(f=>`<span class="fl fl0 ${FLAG_CLASS[f]||"fl-etc"}">${esc(f)}</span> ${esc(FIX.flagDesc[f])}`).join("；")}。`:"";
+  const bid="sb-"+key;
+  return `<section class="sal"><h4 class="sal-h"><button type="button" class="sal-tg" data-sal="${key}" aria-expanded="${open}" aria-controls="${bid}">${groupName?`<span class="vh">「${esc(groupName)}」</span>`:""}<span class="sal-t">${esc(FIX.salHead)}<span class="sal-c">${salCountHTML(sal)}</span></span><span class="chev" aria-hidden="true">${open?"▾":"▸"}</span></button></h4>
+  <div class="sal-b" id="${bid}" ${open?"":"hidden"}><p class="sal-how">${esc(FIX.salHow)}${legend?"<br>"+legend:""}</p>
+  <ul class="jobs">${sal.jobs.map(jobHTML).join("")}</ul>${civilHTML(sal.civil_pay,key)}</div>
+  <p class="disc">${esc(sal.disclaimer)}</p></section>`;
+}function groupHTML(g,fx){
+  const k=g.group_code, sel=st.reg[k]||"", all=flatUnits(g);
+  let h=`<article class="gcard" id="g-${k}" aria-labelledby="gh-${k}"><h3 id="gh-${k}">${esc(g.group_name)}</h3><p class="gd">${esc(g.group_description)}　<b>共 ${g.unit_count} 個系</b></p>`;
+  if(g.group_intro) h+=`<p class="gintro"><b>${esc(FIX.introHead)}</b>${esc(g.group_intro)}</p>`;
+  if(g.based_on_one_item && fx.one_item_note) h+=`<p class="one">只根據 1 題：${esc(fx.one_item_note.replace("這個科系群只根據 1 題，",""))}</p>`;
+  h+=pairHTML(g);
+  h+=costHTML(g);
+  /* v1.6：地區、公私立、學校類型三個篩選同時作用；科系類與系照分支分組 */
+  const f={reg:sel,pp:st.pp[k]||"",sys:st.sys[k]||""};
+  const values=key=>[...new Set(all.map(x=>x.u[FILTER_FIELD[key]]).filter(Boolean))];
+  const optsOf={reg:REG_ORDER, pp:PP_ORDER.filter(v=>values("pp").includes(v)).concat(values("pp").filter(v=>!PP_ORDER.includes(v))),
+                sys:values("sys").sort()};
+  ["reg","pp","sys"].forEach(key=>{
+    const others=all.filter(x=>unitOK(x.u,{...f,[key]:""}));
+    const n=v=>v?others.filter(x=>x.u[FILTER_FIELD[key]]===v).length:others.length;
+    h+=`<fieldset class="seg"><legend>${FILTER_LEGEND[key]}（${g.units_omitted>0?`樣張列出的 ${all.length} 個系`:`這一群共 ${all.length} 個系`}）</legend>`+
+      [["","全部"]].concat(optsOf[key].map(v=>[v,v])).map(([v,l])=>`<label><input type="radio" name="${key}-${k}" value="${esc(v)}" data-g="${k}" data-f="${key}" ${v===f[key]?"checked":""} ${n(v)||v===f[key]?"":"disabled"}><span>${esc(l)} ${n(v)}</span></label>`).join("")+`</fieldset>`;
+  });
+  const brs=g.branches||[], multi=brs.length>1;
+  if(g.branch_note) h+=`<p class="bnote">${esc(g.branch_note)}</p>`;
+  if(!brs.length) h+=classesHTML(g,null,f,0,true);
+  brs.forEach(b=>{
+    const meta=`<span class="bm">${b.class_count} 類、${b.unit_count} 個系</span>`, name=`<span class="bn">${esc(b.branch_name)}</span>`;
+    const inner=(multi?`<p class="bd">${esc(b.branch_description)}</p>`:"")+classesHTML(g,b.branch_code,f,b.unit_count,b.status!=="other");
+    const bk=k+"|"+b.branch_code, isOpen=bk in st.bopen?st.bopen[bk]:b.status==="preferred";
+    if(!multi) h+=inner;
+    else if(b.status==="preferred"||b.status==="other")
+      h+=`<details class="br br-${b.status}" data-b="${esc(bk)}"${isOpen?" open":""}><summary><span class="btag">${BR_TAG[b.status]}</span>${name}${meta}</summary>${inner}</details>`;
+    else h+=`<section class="br br-na"><h4>${name}${meta}</h4>${inner}</section>`;
+  });
+  h+=`<p class="gf">同類科系：${g.classes.map(c=>esc(c.class_name)).join("、")}。${g.units_omitted>0?`樣張只列 ${g.units_shown} 個系，正式版會列出全部 ${g.unit_count} 個。`:""}</p>`+
+  salaryHTML(g.salary,"g-"+k,false)+`</article>`;
+  return h;
+}
+/* 這行的代價：提醒句（航海飛行專屬題）→ 清單（來源性質小字）→ 國外資料小字／整理中說明 → 入行條件 */
+function costHTML(g){
+  const costs=g.costs||[];
+  let h=`<section class="cost" aria-labelledby="ch2-${g.group_code}"><h4 id="ch2-${g.group_code}">${esc(FIX.costHead)}</h4>`+cnotesHTML(g.cost_notes||[]);
+  if(costs.length) h+=`<ul>${costs.map(c=>`<li>${esc(c.text)}${c.source_label?` <span class="src">（${esc(c.source_label)}）</span>`:""}</li>`).join("")}</ul>`;
+  if(g.costs_empty_note) h+=`<p class="empty2">${esc(g.costs_empty_note)}</p>`;
+  if(g.costs_foreign_note) h+=`<p class="fn2">${esc(g.costs_foreign_note)}</p>`;
+  if(g.entry&&(g.entry.items||[]).length) h+=`<p class="entry"><b>${esc(FIX.entryHead)}</b>${g.entry.items.map(esc).join("；")}${g.entry.note?`<small>${esc(g.entry.note)}</small>`:""}</p>`;
+  return h+`</section>`;
+}
+/* 方向卡的組合標示與入門小步驟（只有引擎給 combo 時） */
+function comboHTML(x){
+  if(!x.combo||!(x.combo_text||x.combo!=="unknown")) return "";
+  let h=`<div class="combo"><span class="ctag">${esc(FIX.comboTag[x.combo]||"")}</span>${esc(x.combo_text||"")}`;
+  if((x.starter_steps||[]).length) h+=`<br>${esc(x.starter_steps_lead||"")}<ul>${x.starter_steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`;
+  return h+`</div>`;
+}
+function dirListHTML(list,labels){
+  return `<ul class="dl">${list.map(a=>`<li><b>${esc(a.direction_name)}</b>：${esc(a.direction_description)}`+
+    scoreHTML(a.score,labels)+
+    (hasLike(a)?`<span class="lkline">${esc(a.like_notes.text)}</span>`:"")+cnotesHTML(notesOf(a))+`</li>`).join("")}</ul>`;
+}
+function scoreHTML(score,labels){
+  if(!score || score.strength==null) return "";
+  const heading=score.text || `${labels.strength} ${score.strength} 分（${labels.max}）`;
+  const subject=score.subject==null ? `${labels.subject}：${labels.subject_none}` :
+    `${labels.subject} ${score.subject} 分`+(score.subject_overall ? `（${labels.subject_overall}）` : "");
+  return `<div class="score"><b>${esc(heading)}</b><progress aria-hidden="true" max="100" value="${esc(score.strength)}"></progress>`+
+    `<small>${esc(labels.interest)} ${esc(score.interest)} 分｜${esc(subject)}</small></div>`;
+}
+function scoreOverviewHTML(d){
+  if(!d.score_overview.length) return "";
+  const copy=d.score_text;
+  return `<section aria-labelledby="scores-title"><h2 class="sec" id="scores-title">${esc(copy.title)}</h2>`+
+    `<p class="secnote">${esc(copy.body)}</p><ul class="card score-list" role="list">`+
+    d.score_overview.map(row=>`<li><div><b>${esc(row.direction_name)}</b>`+
+      (row.status_text ? `<span class="tm tm-p">${esc(row.status_text)}</span>` : "")+`</div>`+
+      scoreHTML(row,copy.labels)+(row.note ? `<p class="score-note">${esc(row.note)}</p>` : "")+`</li>`).join("")+
+    `</ul></section>`;
+}
+function boxesHTML(d){
+  let h="";
+  if(d.also_consider.length) h+=`<section class="alsobox" aria-labelledby="al"><h2 id="al">也可以看看的方向</h2><p>這次作答中也有一點接近。</p>${dirListHTML(d.also_consider,d.score_text.labels)}</section>`;
+  if(d.interest_high_directions.length) h+=`<section class="minibox explore" aria-labelledby="interest-high"><h2 id="interest-high">${esc(d.interest_high_box_title)}</h2><p>${esc(d.interest_high_box_body)}</p><ul class="dl">${d.interest_high_directions.map(x=>`<li><b>${esc(x.direction_name)}</b>${scoreHTML(x.score,d.score_text.labels)}</li>`).join("")}</ul></section>`;
+  if((d.confident_directions||[]).length) h+=`<section class="minibox conf" aria-labelledby="cf"><h2 id="cf">${esc(d.confident_box_title||"")}</h2><p>${esc(d.confident_box_body||"")}</p><ul class="dl">${d.confident_directions.map(n=>`<li><b>${esc(n)}</b></li>`).join("")}</ul></section>`;
+  if((d.explore_directions||[]).length) h+=`<section class="minibox explore" aria-labelledby="ex"><h2 id="ex">${esc(FIX.exploreHead)}</h2><p>${esc(d.explore_box_body||"")}</p>${dirListHTML(d.explore_directions,d.score_text.labels)}</section>`;
+  return h;
+}
+function tmHTML(g){
+  const p=(g.trait_marks||[]).length, q=(g.trait_gaps||[]).length;
+  if(!p&&!q) return "";
+  return "<br>"+(p?'<span class="tm tm-p">◆ 相近</span>':"")+(q?'<span class="tm tm-g">▲ 落差</span>':"");
+}
+function traitHTML(d,fx){
+  const t=d.trait_summary; if(!t||!t.available||!(t.sentences||[]).length) return "";
+  return `<h2 class="sec" id="trait">你這次作答透露的做事風格與在乎的事</h2>
+  <div class="trait"><ul>${t.sentences.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`+
+  (t.passion_note?`<p class="passion">${esc(t.passion_note)}</p>`:"")+
+  (fx.trait_note?`<p class="tnote">${esc(fx.trait_note)}</p>`:"")+`</div>`;
+}
+/* 14 張方向卡（中、低附在後面；看不出方向是主體） */
+/* 只有引擎會採用自選方向的結果類型（沒有方向列出、也不是看不懂太多）才能挑方向續答；其他情況方向卡只供瀏覽 */
+const SELF_SELECT_TYPES=["undifferentiated","all_low"];
+function cardNote(c){return hasDis(c)?`<span class="tnote-dis"><span class="ic" aria-hidden="true">${FIX.noteIc}</span><span>${notesOf(c).map(esc).join("<br>")}</span></span>`:"";}
+function cardsHTML(d,main){
+  const n=st.picked.size,max=d.self_select_max,pick=SELF_SELECT_TYPES.includes(d.result_type);
+  const hasAnyDis=d.direction_cards.some(hasDis);
+  const note=`14 個方向依固定順序列出，沒有先後之分。${pick?"挑 1 到 "+max+" 個想了解的方向，再回答幾題細看。":""}${hasAnyDis?"卡片上的「"+FIX.noteIc+"」是依你這次作答整理的提醒。":""}`;
+  if(!pick) return `<h2 class="sec" id="cards">14 個方向一覽</h2><p class="secnote">${note}</p><ul class="tcards">`+
+    d.direction_cards.map(c=>`<li><div class="tcard ro"><span class="nm">${esc(c.direction_name)}</span><span class="ds">${esc(c.direction_description)}</span>${cardNote(c)}</div></li>`).join("")+`</ul>`;
+  return `<h2 class="sec" id="cards">${main?"自己挑想了解的方向":"14 個方向一覽"}</h2>
+  <p class="secnote">${note}</p>
+  <p class="cnt" aria-live="polite">已挑 ${n} 個，最多 ${max} 個</p>
+  <ul class="tcards">`+d.direction_cards.map(c=>{const on=st.picked.has(c.direction_code), off=!on&&n>=max;
+    return `<li><label class="tcard${on?" sel":""}${off?" off":""}"><input type="checkbox" data-pick="${c.direction_code}" ${on?"checked":""} ${off?"disabled":""}><span class="nm">${esc(c.direction_name)}</span><span class="ds">${esc(c.direction_description)}</span><span class="on">✓ 已挑選</span>`+
+    cardNote(c)+`</label></li>`}).join("")+
+  `</ul><button type="button" class="go" id="go" ${n&&!st.busy?"":"disabled"}>再回答幾題，細看挑選的方向</button><p class="gf" id="goerr" role="alert">${esc(st.err||"")}</p>`;
+}
+function nextHTML(withAll,d){
+  /* 測試版：沒有功能的示意連結改成純文字；「再做一次」連到重新作答 */
+  return `<h2 class="sec">接下來可以做的事</h2><div class="card"><ul class="nx">
+  <li><div class="nxt"><b>和輔導老師聊聊這份報告</b><small>列印或截圖帶去，從「你也選了喜歡」和「可以先多了解的地方」開始聊也可以。</small></div></li>
+  <li><div class="nxt"><b>上這些系的官網看課程</b><small>比一比同類科系在不同學校的必修課有什麼不同。</small></div></li>`+
+  (withAll?`<li><button type="button" id="alld" aria-expanded="${st.alld}" aria-controls="alldl"><span><b>回頭看其他方向</b><small>全部 14 個方向的簡介。</small></span><i aria-hidden="true">${st.alld?"↑":"↓"}</i></button>
+    <ul class="alld" id="alldl" ${st.alld?"":"hidden"}>${ALL_DIRECTIONS.map(a=>`<li><b>${esc(a.direction_name)}</b>：${esc(a.direction_description)}</li>`).join("")}</ul></li>`:"")+
+  `<li><a href="./"><span><b>隔一段時間再做一次</b><small>${esc(d.common_footer)}</small></span><i aria-hidden="true">→</i></a></li></ul></div>`;
+}
+function heroHTML(d,fx){
+  /* v1.8：「目前傾向還不明顯」改看 unclear_tendency（由 D1 決定），不再看級別是不是「中」 */
+  /* 規則 B：confidence_capped（可能亂答／提醒）時，樣式與小標一律用「中」那一套，不出現高級字樣 */
+  const t=(d.tier==="高"||d.tier==="中")?((d.unclear_tendency||d.confidence_capped)?"中":"高"):d.tier, tt=d.tier_text||{};
+  let h=`<p class="hello">測驗完成・探索報告</p>`;
+  if(t==="看不出方向"){
+    const s=d.screen_text, i=s.indexOf("。");
+    h+=`<div class="tier t-cards"><h1>${esc(s.slice(0,i+1))}</h1><p class="body">${esc(s.slice(i+1))}</p></div>`;
+  }else{
+    let title=esc(tt.title);
+    if(t==="中") title=title.replace("（目前傾向還不明顯）",'<span class="unsure">（目前傾向還不明顯）</span>');
+    if(t==="低" && tt.title){const k="相對比較高的是：",i=tt.title.indexOf(k); if(i>=0) title=esc(tt.title.slice(0,i+k.length))+'<span class="rel">'+esc(tt.title.slice(i+k.length))+'</span>';}
+    const cls={"高":"t-high","中":"t-mid","低":"t-low"}[t];
+    h+=`<div class="tier ${cls}"><h1>${title}</h1><p class="body">${esc(tt.body)}</p>${tt.next?`<p class="next"><b>下一步：</b><span>${esc(tt.next)}</span></p>`:""}</div>`;
+  }
+  (d.banners||[]).forEach(b=>{ if(!b.text) return;
+    const q=QUALITY_LABEL[b.type];   /* 作答品質提醒：有文字標籤，不只靠顏色 */
+    h+=q?`<p class="banner qbanner" role="note"><b class="qlabel">${esc(q)}</b>${esc(b.text)}</p>`:`<p class="banner">${esc(b.text)}</p>`; });
+  if(d.info_insufficient_note) h+=`<p class="softnote"><span class="ic" aria-hidden="true">ⓘ</span><span>${esc(d.info_insufficient_note)}</span></p>`;
+  if(d.dislike_neutral_note) h+=`<p class="softnote"><span class="ic" aria-hidden="true">ⓘ</span><span>${esc(d.dislike_neutral_note)}</span></p>`;
+  if(d.likes_note) h+=`<p class="softnote"><span class="ic" aria-hidden="true">ⓘ</span><span>${esc(d.likes_note)}</span></p>`;
+  return h;
+}
+function render(){
+  const d=result, fx=d.fixed_text||{}, t=d.tier;
+  document.getElementById("mast").innerHTML=heroHTML(d,fx);
+  let h=scoreOverviewHTML(d);
+  if(!(d.directions||[]).length){
+    h+=cardsHTML(d,true);
+    h+=boxesHTML(d);
+    h+=traitHTML(d,fx);
+  }else{
+    const unsure=!!d.unclear_tendency, self=d.result_type==="self_selected";
+    h+=`<h2 class="sec">本次結果一覽：${esc(self?FIX.selfHeading:fx.result_heading)}</h2><p class="secnote">點方向或科系群名稱可跳到該段。<span class="tm tm-like">＋ 喜歡</span>表示這個方向有你在喜好清單選了喜歡的項目；<span class="tm tm-dis">${FIX.noteIc} 提醒</span>表示有依你作答整理的提醒。</p>
+    <div class="card"><table class="toc"><thead><tr><th scope="col">方向</th><th scope="col">可以優先了解的科系群</th></tr></thead><tbody>`+
+    d.directions.map(x=>`<tr><td class="dn"><a href="#c-${x.direction_code}">${esc(x.direction_name)}</a>${unsure?'<br><span class="tm tm-unsure">目前傾向還不明顯</span>':""}${hasLike(x)||hasDis(x)?"<br>":""}${hasLike(x)?'<span class="tm tm-like">＋ 喜歡</span>':""}${hasDis(x)?`<span class="tm tm-dis">${FIX.noteIc} 提醒</span>`:""}</td><td>${x.groups.length?x.groups.map(g=>`<span class="gl"><a href="#g-${g.group_code}">${esc(g.group_name)}</a> <span class="ct">${g.unit_count} 個系</span>${tmHTML(g)}</span>`).join(""):`<span class="ct">${esc(x.groups_note||"")}</span>`}</td></tr>`).join("")+`</tbody></table></div>`;
+    if(d.multi_direction_note) h+=`<p class="multi">${esc(d.multi_direction_note)}</p>`;
+    h+=traitHTML(d,fx);
+    const flagged=[]; d.directions.forEach(x=>x.groups.forEach(g=>flatUnits(g).forEach(y=>{if(hasNote(y.u)) flagged.push({g,u:y.u});})));
+    if(flagged.length){
+      h+=`<h2 class="sec">特別留意：和同類科系不太一樣的系</h2><p class="secnote">加註照資料原文。<span class="legend c1">※ 學院加註</span> 所屬學院和同類科系不同；<span class="legend c2">◎ 師資加註</span> 專任教師專長偏向不同；<span class="legend c3">◇ 本校偏向加註</span> 這個系在本校的課程偏向或分組和同類科系不同。</p><div class="card"><ul class="flag">`+
+      flagged.map(f=>`<li><span class="who">${esc(f.u.school_name)} ${esc(f.u.dept_name)} <small>（${esc(f.g.group_name)}）</small></span>${noteCalls(f.u)}</li>`).join("")+`</ul></div>`;
+    }
+    d.directions.forEach(x=>{
+      const sx=x.included_by==="self_selected";
+      const vt=t==="低"?"低":((d.unclear_tendency||d.confidence_capped)?"中":"高");
+      const dc=sx?"d-self":({"高":"d-high","中":"d-mid","低":"d-low"}[vt]||"d-high");
+      const lbl=sx?FIX.selfLabel:(FIX.dirLabel[vt]||FIX.dirLabel["高"]);
+      h+=`<section class="chap" id="c-${x.direction_code}" aria-labelledby="ch-${x.direction_code}"><div class="dircard ${dc}"><p class="lbl">${vt==="中"&&!sx?`<span>${esc(lbl)}</span>`:esc(lbl)}</p><h2 id="ch-${x.direction_code}">${esc(x.direction_name)}</h2>`+
+        scoreHTML(x.score,d.score_text.labels)+`<p>${esc(x.direction_description)}</p>`+
+        (x.subject_note?`<p>${esc(x.subject_note)}</p>`:"")+
+        (x.groups.length?`<p class="gls">可以優先了解的科系群：${x.groups.map(g=>esc(g.group_name)).join("、")}</p>`:"")+comboHTML(x)+`</div>`;
+      h+=likeDisHTML(x);
+      if(x.groups_note) h+=`<p class="secnote">${esc(x.groups_note)}</p>`;
+      if(x.groups_flat_note) h+=`<p class="secnote">${esc(x.groups_flat_note)}</p>`;
+      h+=x.groups.map(g=>groupHTML(g,fx)).join("");
+      if(x.other_groups.length) h+=`<div class="otherbox"><h3>「${esc(x.direction_name)}」裡還有這些科系群</h3><ul>${x.other_groups.map(o=>`<li><b>${esc(o.group_name)}</b>：${esc(o.group_description)}${salaryHTML(o.salary,"o-"+x.direction_code+"-"+o.group_code,false,o.group_name)}</li>`).join("")}</ul></div>`;
+      h+=`</section>`;
+    });
+    h+=boxesHTML(d);
+    if(d.direction_cards.length) h+=cardsHTML(d,false);
+  }
+  h+=nextHTML(!d.direction_cards.length,d);
+  if(d.income_outlook_note) h+=`<section class="income" aria-labelledby="inc"><h2 id="inc"><span aria-hidden="true">ⓘ</span>關於收入與出路</h2><p>${esc(d.income_outlook_note)}</p></section>`;
+  document.getElementById("app").innerHTML=h;
+  let salSrc=""; (d.directions||[]).some(x=>[...x.groups,...x.other_groups].some(g=>{if(g.salary&&g.salary.source_note){salSrc=g.salary.source_note;return true;}return false;}));
+  document.getElementById("about").innerHTML=`<h2>關於這份報告</h2><ul class="key"><li class="must">${esc(FIX.explore)}</li><li><b>${esc(FIX.source)}</b></li>${salSrc?`<li>${esc(salSrc)}${esc(FIX.salInternal)}</li>`:""}<li>${esc(fx.privacy)}</li></ul>
+  <details><summary>怎麼看這份結果</summary><p>${esc(fx.how_to_read)}</p><p>${esc(fx.limitations)}</p></details>
+  <details><summary>資料細節</summary><p>${esc(fx.data_source)}</p></details>`;
+}
+function focusSel(s){requestAnimationFrame(()=>{const e=document.querySelector(s); if(e) e.focus();});}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.more){ const k=t.dataset.more; st.more[k]=!st.more[k]; render(); focusSel(`[data-more="${CSS.escape(k)}"]`); return; }
+  if(t.dataset.sal){ const k=t.dataset.sal; st.sal[k]=t.getAttribute("aria-expanded")!=="true"; render(); focusSel(`[data-sal="${k}"]`); return; }
+  if(t.id==="alld"){ st.alld=!st.alld; render(); focusSel("#alld"); }
+  if(t.id==="go") selectDirections();
+});
+/* 挑方向續答：送到 /api/select，再回作答頁接著回答第二段 */
+async function selectDirections(){
+  if(st.busy||!st.picked.size) return;
+  st.busy=true; st.err=""; render(); focusSel("#go");
+  const id=new URLSearchParams(location.search).get("id");
+  try{
+    const data=await callApi("select",{id,directions:[...st.picked]});
+    if(data.done) location.reload();   // 挑的方向不用再答題：直接重新讀結果
+    else location.assign("./?"+new URLSearchParams({id}));
+  }catch(error){
+    st.busy=false; st.err=error instanceof TypeError?API_TEXT.offline:error.message; render(); focusSel("#go");
+  }
+}
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.g){ const f=t.dataset.f||"reg"; st[f][t.dataset.g]=t.value; render(); focusSel(`input[name="${f}-${t.dataset.g}"][value="${CSS.escape(t.value)}"]`); }
+  if(t.dataset.pick){ const k=t.dataset.pick; t.checked?st.picked.add(k):st.picked.delete(k); render(); focusSel(`[data-pick="${k}"]`); }
+});
+/* 記住分支的展開／收合，篩選重畫後維持 */
+document.addEventListener("toggle",e=>{const x=e.target; if(x.dataset&&x.dataset.b) st.bopen[x.dataset.b]=x.open;},true);
+let wasOpen=[];
+window.addEventListener("beforeprint",()=>{wasOpen=[];document.querySelectorAll("details").forEach(x=>{wasOpen.push(x.open);x.open=true;});});
+window.addEventListener("afterprint",()=>{document.querySelectorAll("details").forEach((x,i)=>{x.open=!!wasOpen[i];});});
+async function loadResult(){
+  const id=new URLSearchParams(location.search).get("id");
+  const mast=document.getElementById("mast");
+  mast.textContent="正在讀取作答結果…";
+  try{
+    if(!id) throw new Error("缺少作答識別碼，請重新作答。");
+    result=await callApi("result",{id});
+    render();
+    const back=document.getElementById("back-answers");
+    back.href="./?"+new URLSearchParams({id})+"#back";
+    back.hidden=false;
+  }catch(error){
+    mast.setAttribute("role","alert");
+    mast.textContent=error instanceof TypeError ? API_TEXT.result : error.message;
+  }
+}
+loadResult();
+</script>
+</body>
+</html>

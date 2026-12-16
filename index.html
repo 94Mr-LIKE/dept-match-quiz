@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>科系方向配對測驗｜試用版</title>
+  <link rel="stylesheet" href="quiz.css">
+  <script defer src="api.js"></script>
+  <script defer src="quiz.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="web.css">
+<script nomodule>
+window.deptMatchTooOld = true;
+document.addEventListener("DOMContentLoaded", function () {
+  var host = document.getElementById("welcome") || document.getElementById("app");
+  var p = document.createElement("p");
+  p.className = "boot boot-error";
+  p.setAttribute("role", "alert");
+  p.appendChild(document.createTextNode("這個瀏覽器太舊，請改用新版 Chrome、Edge、Safari 或 Firefox。"));
+  if (host) host.insertBefore(p, host.firstChild);
+});
+</script>
+</head>
+<body>
+<noscript><p class="boot boot-error">這份測驗需要開啟瀏覽器的 JavaScript 才能作答。請在瀏覽器設定裡開啟 JavaScript，再重新整理這一頁。</p></noscript>
+
+  <main>
+    <h1>科系方向配對測驗</h1>
+    <section id="welcome">
+      <p id="privacy" aria-live="polite"></p>
+      <button id="start" type="button" disabled>開始作答</button>
+    </section>
+    <form id="quiz" hidden novalidate>
+      <h2 id="stage" tabindex="-1"></h2>
+      <p id="progress"></p>
+      <p id="intro"></p>
+      <h3 id="heading" hidden></h3>
+      <div id="questions"></div>
+      <p id="status" aria-live="polite"></p>
+      <nav aria-label="作答換頁">
+        <button id="back" type="button" disabled>上一頁</button>
+        <button id="next" type="submit" disabled>下一頁</button>
+      </nav>
+    </form>
+    <p id="error" role="alert" aria-live="assertive"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,121 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 1rem/1.65 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  color: #202c33;
+  background: #f5f7f8;
+  overflow-wrap: anywhere;
+}
+main { max-width: 48rem; margin: auto; padding: 1.25rem 1rem 3rem; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.3rem; margin-bottom: 0; }
+h3 { font-size: 1.1rem; margin: 1rem 0 0; color: #7a2a06; }
+#progress { margin-top: .25rem; color: #405660; }
+#intro {
+  white-space: pre-line; margin: 1rem 0; padding: .75rem 1rem;
+  border: 1px solid #b7d3d5; border-radius: .5rem; background: #e2eff0;
+}
+#status { margin: 1rem 0 .5rem; color: #405660; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 題目卡 */
+fieldset {
+  min-inline-size: 0; margin: 1.25rem 0; padding: .75rem;
+  border: 1px solid #adbbc1; border-radius: .5rem; background: white;
+}
+legend { max-width: 100%; padding: 0 .25rem; }
+.q > legend { display: flex; flex-wrap: wrap; gap: 0 .4rem; align-items: baseline; float: left; width: 100%; padding: 0; }
+.q > legend + * { clear: both; }
+.qno { font-weight: 650; color: #405660; }
+.cue { flex-basis: 100%; order: -1; font-size: .875rem; color: #405660; }
+.cue > span { display: inline-block; margin-bottom: .3rem; padding: 0 .5rem; border: 1px solid; }
+.cue-like { border-radius: 1rem; background: #e2eff0; }
+.cue .cue-do { border-style: dashed; border-radius: .2rem; }
+.subject > legend, .subject-row legend { font-weight: 650; }
+.subject-row { margin: .4rem 0 .75rem; border: 0; padding: 0; }
+.subject-toggle { display: inline-block; }
+.subject-row:disabled .skip-note { display: none; }
+.stem { flex: 1 1 0; min-width: 0; font-weight: 650; font-size: 1.05rem; }
+
+/* 選項：原生單選鈕藏在按鈕樣式的標籤裡，鍵盤用方向鍵切換 */
+.opt { position: relative; display: block; cursor: pointer; }
+.opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt > span {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 44px; height: 100%; padding: .35rem .4rem; line-height: 1.35;
+  border: 1.5px solid #165a60; border-radius: .45rem; background: white; color: #12474c; font-size: .95rem;
+}
+.opt input:checked + span { background: #165a60; color: white; font-weight: 650; }
+.opt input:checked + span::before { content: "✓ "; }
+.opt input:focus-visible + span { outline: 3px solid #1751ac; outline-offset: 2px; }
+.opt input:disabled { cursor: not-allowed; }
+.opt input:disabled + span { color: #536068; background: #eef1f2; border-color: #afb9bd; border-style: dashed; }
+.is-most > span { flex-wrap: wrap; }
+.is-most > span::after { content: "（已選為最想多做）"; font-size: .85rem; white-space: nowrap; }
+.unclear .opt { display: inline-block; }
+
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; margin-top: .5rem; }
+.scale-3 { grid-template-columns: repeat(3, 1fr); }
+.extras { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .5rem; }
+.opt-extra > span { padding: .35rem 1.1rem; }
+.opt-unclear > span {
+  border: 0; background: transparent; color: #405660; font-size: .875rem;
+  text-decoration: underline; text-underline-offset: 3px; padding: .35rem .5rem;
+}
+.opt-unclear input:checked + span { background: #e3e8e9; color: #202c33; text-decoration: none; }
+.unclear { margin-top: .25rem; }
+.followup { margin: .75rem 0 0; border: 1px solid #b7d3d5; border-radius: .45rem; background: #f2f8f8; }
+.followup > legend { font-weight: 650; padding-top: .5rem; float: left; width: 100%; }
+.followup > .scale { clear: both; }
+
+/* 做事風格、取捨：左右兩句在量尺兩端，窄螢幕上下排 */
+.lr { display: grid; gap: .5rem; margin-top: .5rem; }
+.side { margin: 0; padding: .5rem .7rem; border-radius: .45rem; background: #f2f5f6; border: 1px solid #c9d3d7; }
+.side-tag { display: block; font-size: .8rem; font-weight: 650; color: #405660; }
+.scale-lr { margin-top: 0; }
+@media (min-width: 640px) {
+  .lr { grid-template-columns: 1fr 2.6fr 1fr; align-items: stretch; }
+  .side-r { text-align: right; }
+}
+
+/* 排序 */
+.rank { display: grid; grid-template-columns: 1fr; gap: .4rem; margin-top: .5rem; }
+@media (min-width: 560px) { .rank { grid-template-columns: 1fr 1fr; } }
+.rank-btn {
+  display: flex; align-items: center; gap: .6rem; text-align: left; font-weight: 500;
+  color: #12474c; background: white; border: 1.5px solid #165a60;
+}
+.rank-btn .badge {
+  flex: none; min-width: 2.9rem; padding: 0 .3rem; border: 1.5px dashed #6b7c84; border-radius: 999px;
+  font-size: .85rem; text-align: center; min-height: 1.6rem; line-height: 1.5rem;
+}
+.rank-btn[aria-pressed="true"] { background: #165a60; color: white; font-weight: 650; }
+.rank-btn[aria-pressed="true"] .badge { border: 1.5px solid white; background: white; color: #12474c; font-weight: 700; }
+.rank-status { margin: .5rem 0 0; color: #405660; font-size: .95rem; }
+
+/* 挑一挑 */
+.t2-step { margin: .6rem 0 0; border-color: #c9d3d7; }
+.t2-step > legend { font-weight: 650; }
+.step-no { display: inline-block; margin-right: .4rem; padding: 0 .4rem; border-radius: .3rem; background: #e2eff0; color: #12474c; font-size: .85rem; }
+.t2-opts { display: grid; grid-template-columns: 1fr; gap: .4rem; }
+@media (min-width: 560px) { .t2-opts { grid-template-columns: 1fr 1fr; } }
+.t2-opts .opt > span { justify-content: flex-start; text-align: left; padding-left: .7rem; }
+.opt-same > span { border-style: dashed; }
+
+button {
+  font: inherit; font-weight: 600; min-height: 44px; padding: .5rem 1rem;
+  border: 1px solid #165a60; border-radius: .4rem; background: #165a60; color: white;
+  cursor: pointer;
+}
+button:disabled { color: #536068; background: #e3e8e9; border-color: #afb9bd; cursor: default; }
+#back:enabled { color: #165a60; background: white; }
+nav { display: flex; justify-content: space-between; gap: .5rem; }
+:focus-visible { outline: 3px solid #1751ac; outline-offset: 2px; }
+#error { color: #942e20; }
+@media (max-width: 420px) {
+  main { padding-inline: .6rem; }
+  fieldset { padding: .6rem .5rem; }
+  .scale { gap: .25rem; }
+  .subject-row .scale { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opt > span { font-size: .85rem; padding: .3rem .15rem; }
+}

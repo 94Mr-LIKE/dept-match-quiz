@@ -1,0 +1,13 @@
+/* 網頁版才有的元件：載入提示、載入失敗、結果頁下載作答紀錄 */
+.boot { margin: 1rem 0; padding: .75rem 1rem; border: 2px dashed #7d6656; border-radius: .6rem; background: #fffbf6; color: #2b1d14; }
+.boot p { margin: 0; }
+.boot-error { border-style: solid; border-color: #942e20; color: #5c1f04; }
+.boot-reload {
+  margin-top: .6rem; min-height: 44px; padding: .5rem 1rem; font: inherit; font-weight: 700;
+  border: 1px solid #942e20; border-radius: .4rem; background: #942e20; color: #fff; cursor: pointer;
+}
+.boot-reload:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.record-dl { margin-top: 24px; }
+.record-dl .go { margin-top: 0; }
+.record-note { margin: 6px 0 0; font-size: 14.5px; color: #5e4a3c; }
+@media print { .record-dl { display: none; } }
