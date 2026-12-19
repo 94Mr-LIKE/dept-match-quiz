@@ -7,15 +7,16 @@
  * - 來訪：首頁載入時送一次；同一個瀏覽器分頁只送一次（sessionStorage 的 VISIT_FLAG）。
  * - 做完：結果頁第一次顯示某一次作答的結果時送一次（api.js 呼叫 reportDone）。「同一次作答」看匿名紀錄的
  *   record_id（作答一開始就隨機產生，重新整理、自選方向續答都不變；重新作答會換新的），DONE_FLAG 記上一次送過的 record_id。
- * - 先記旗標再送；記不住旗標就不送（免得每次都 +1）；連不上、逾時、伺服器錯誤都不重送。
- * - 讀數字：3 秒逾時；離線、404、格式不對 → 不顯示。不丟例外、程式不在主控台印任何東西、不影響作答。
+ * - 先記旗標再送；記不住旗標就不送（免得每次都 +1）；連不上、伺服器錯誤都不重送。
+ * - 讀數字：不自訂逾時（理由見 request）；沒回來就維持隱藏，晚到再顯示；離線、404、格式不對 → 不顯示。
+ *   不丟例外、程式不在主控台印任何東西、不影響作答（沒有程式在等這些請求）。
  * 測試：node web_src/test_counter.mjs（opts 可注入假的 fetch、storage、origin）。
  */
 (function () {
   const COUNTER_URL = "https://dm-counter.mr-bigboss-office.workers.dev";
   const SITE_ORIGIN = "https://94mr-like.github.io";
   const VISIT_FLAG = "dept-match:counted-visit", DONE_FLAG = "dept-match:counted-done";
-  const TIMEOUT_MS = 3000, MAX_COUNT = 1e9;
+  const MAX_COUNT = 1e9;
 
   function fetchOf(opts) {
     if (opts.fetch) return opts.fetch;
@@ -36,33 +37,22 @@
     return origin === SITE_ORIGIN && typeof fetchOf(opts) === "function";
   }
 
-  /** 有逾時的請求：成功回傳 JSON，其他（逾時、離線、非 2xx、不是 JSON）一律回傳 null，不丟例外 */
+  /**
+   * 請求：成功回傳 JSON，其他（離線、非 2xx、不是 JSON）一律回傳 null，不丟例外。
+   * 刻意不自訂逾時：Pyodide 已快取時，載入會長時間佔住主執行緒，主執行緒放開時自訂的計時器可能比
+   * 「處理已到達的回應」先執行，把早就到的回應當成逾時丟掉（正式站重新整理後那一行不顯示）。
+   * 沒有任何程式在等這些 Promise，請求沒回來就一直等、那一行維持隱藏（高度已保留，晚到再顯示也不會跳版面）。
+   */
   function request(path, method, opts) {
     const f = fetchOf(opts);
     if (!f) return Promise.resolve(null);
-    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
     const init = {method, mode: "cors", credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer"};
     if (method === "POST") init.keepalive = true;
-    if (ctrl) init.signal = ctrl.signal;
-    return new Promise(resolve => {
-      let timer = null, finished = false;
-      const finish = value => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        resolve(value);
-      };
-      timer = setTimeout(() => {
-        try { if (ctrl) ctrl.abort(); } catch { /* 忽略 */ }
-        finish(null);
-      }, opts.timeoutMs || TIMEOUT_MS);
-      let pending;
-      try { pending = f(COUNTER_URL + path, init); } catch { finish(null); return; }
-      Promise.resolve(pending).then(res => {
-        if (!res || !res.ok) return finish(null);
-        return Promise.resolve(res.json()).then(finish, () => finish(null));
-      }, () => finish(null));
-    });
+    let pending;
+    try { pending = f(COUNTER_URL + path, init); } catch { return Promise.resolve(null); }
+    return Promise.resolve(pending)
+      .then(res => (res && res.ok ? res.json() : null))
+      .then(data => (data === undefined ? null : data), () => null);
   }
 
   /** 先記旗標再送。回傳 Promise<"sent"|"already"|"skipped"> */
@@ -132,7 +122,7 @@
     }).catch(() => false);
   }
 
-  const Counter = {COUNTER_URL, SITE_ORIGIN, VISIT_FLAG, DONE_FLAG, TIMEOUT_MS, enabled, reportVisit, reportDone, recordIdOf,
+  const Counter = {COUNTER_URL, SITE_ORIGIN, VISIT_FLAG, DONE_FLAG, enabled, reportVisit, reportDone, recordIdOf,
     fetchCounts, label, showOnHome};
   if (typeof module === "object" && module.exports) module.exports = Counter;
   if (typeof window === "object" && typeof document === "object") {
