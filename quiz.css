@@ -29,18 +29,21 @@ button { font: inherit; }
 .launch { padding: 0 1.25rem; text-align: center; }
 
 .chart { padding: var(--sp-6) 1.25rem 0; }
-.chart > section + section { margin-top: 2.25rem; }
+.chart > section { max-width: 40em; }
 .chart h2 {
-  margin: 0 0 var(--sp-4); padding-bottom: var(--sp-2); max-width: 32em;
+  margin: 0 0 var(--sp-4); padding-bottom: var(--sp-2);
   font: 400 var(--fs-h2)/1.5 var(--font); letter-spacing: .12em; color: var(--c-moon);
   border-bottom: 1px solid var(--c-rule);
 }
-.stars { list-style: none; margin: 0; padding: 0; max-width: 32em; position: relative; }
+.stars { list-style: none; margin: 0; padding: 0; position: relative; }
 .stars::before { content: ""; position: absolute; left: 11px; top: 1.1rem; bottom: 1.1rem; border-left: 1px solid var(--c-gold); }
 .stars li { position: relative; padding: .4rem 0 .4rem 2.5rem; margin-bottom: var(--sp-2); }
 .stars svg { position: absolute; left: 0; top: .7rem; width: 23px; height: 23px; color: var(--c-gold); background: var(--c-night); }
 .stars b { font-weight: 700; }
-#privacy { margin: 0; max-width: 32em; min-height: 1.8em; font-size: .9375rem; }
+/* 鼓勵區塊：手機排在「出發前先知道」下面；桌機（960px 以上）並排在右邊 */
+.chart > section + section { margin-top: 2.25rem; }
+.cheer p { margin: 0 0 var(--sp-3); color: var(--c-moon); line-height: 1.8; }
+.cheer .cheer-end { margin: var(--sp-4) 0 0; color: var(--c-gold); font-size: var(--fs-lede); letter-spacing: .06em; }
 .source {
   margin: var(--sp-6) 1.25rem 0; padding: var(--sp-4) 0 0; border-top: 1px solid var(--c-rule);
   color: var(--c-haze); font-size: .8125rem; line-height: 1.7;
@@ -226,9 +229,11 @@ legend { max-width: 100%; padding: 0 .25rem; }
   .cover { grid-column: 1; grid-row: 1 / span 2; }
   .hero { grid-column: 2; grid-row: 1; align-self: end; padding: 0; }
   .launch { grid-column: 2; grid-row: 2; align-self: start; padding: 0; }
-  .chart { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding: 4rem var(--sp-6) 0; }
-  .chart > section + section { margin-top: 0; }
+  .chart { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; padding: 4rem var(--sp-6) 0; }
+  .chart > section { min-width: 0; }
+  .chart > section + section { margin-top: 0; }   /* 隱藏的隱私 section 是 display:none，不佔格 */
   .source { margin: 3rem var(--sp-6) 0; }
+  .source p { max-width: none; }   /* 桌機內容區約 1200px，資料來源一行排得下 */
   #error { margin-top: var(--sp-5); }
 }
 @media (max-width: 420px) {
