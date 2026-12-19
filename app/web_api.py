@@ -16,7 +16,10 @@ from quiz_flow import engine
 
 WEB_PRIVACY = ("這份測驗不用登入，也不會問你的名字或聯絡方式。你的作答只在你自己的瀏覽器裡計算，不會傳到別的地方，"
                "關掉分頁就清掉了。每一頁作答花了多少時間也只留在這個分頁裡，用來在答得很快時提醒你結果先當參考。"
-               "這個網頁放在 GitHub 上，GitHub 會像一般網站一樣留下連線紀錄（例如網路位址）。")
+               "這個網頁放在 GitHub 上，GitHub 會像一般網站一樣留下連線紀錄（例如網路位址）。"
+               "另外，這個網頁會在你打開時把「來訪人次」加 1、做完時把「做完人次」加 1；送出去的只有「加 1」，"
+               "不含你的作答，計數程式也不會記下你是誰。計數服務放在 Cloudflare，Cloudflare 和 GitHub 一樣，"
+               "會像一般網站看到連線資訊（例如網路位址）。")
 SCHOOLS = APP / "data" / "web" / "school_county_114.csv"   # 由 scripts/build_web.py 產生，只留學校代碼、公私立、體制、縣市別
 STATEFUL = ("start", "answer", "back", "select", "page")
 

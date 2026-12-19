@@ -1,13 +1,29 @@
-/* 網頁版才有的元件：載入提示、載入失敗、結果頁下載作答紀錄 */
-.boot { margin: 1rem 0; padding: .75rem 1rem; border: 2px dashed #7d6656; border-radius: .6rem; background: #fffbf6; color: #2b1d14; }
-.boot p { margin: 0; }
-.boot-error { border-style: solid; border-color: #942e20; color: #5c1f04; }
-.boot-reload {
-  margin-top: .6rem; min-height: 44px; padding: .5rem 1rem; font: inherit; font-weight: 700;
-  border: 1px solid #942e20; border-radius: .4rem; background: #942e20; color: #fff; cursor: pointer;
+/* 網頁版才有的元件：載入提示、載入失敗、結果頁下載作答紀錄、首頁來客人次（V2 配色，變數在 theme.css） */
+#visitor-count {
+  margin: .8rem 0 0; font-size: var(--fs-small); color: var(--c-haze);   /* 霧色／夜 9.16:1 */
+  font-variant-numeric: tabular-nums lining-nums; min-height: 1.8em;
 }
-.boot-reload:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+/* 讀不到人次時（counter.js 維持 hidden、內容是空的）：保留一行高度不讓版面跳，visibility:hidden 讓報讀軟體也略過 */
+#visitor-count[hidden] { display: block !important; visibility: hidden; }
+.boot {
+  margin: 1.25rem auto 0; width: min(30em, 100%); padding: .75rem 1rem; text-align: left;
+  border: 1px dashed var(--c-rule); border-radius: var(--r-s); background: var(--c-night-2); color: var(--c-moon);   /* 11.65:1 */
+}
+.boot p { margin: 0; }
+/* 沒有 #welcome 的頁（結果頁）與 <noscript>、舊瀏覽器提示：放在內容寬度裡 */
+body > noscript .boot, body > .boot, #app > .boot { width: auto; margin: 1rem; }
+/* 載入失敗：紅框＋「！」字樣（不只靠顏色）；字 #FFB4A6／底 #3A1C2C 8.92:1，框 #FF8A75／夜 7.59:1 */
+.boot-error { border: 2px solid var(--c-err-bd); background: var(--c-err-bg); color: var(--c-err-tx); }
+.boot-error > p::before, p.boot-error::before { content: "！ "; font-weight: 700; }
+.boot-reload {
+  margin-top: .6rem; min-height: 44px; padding: .5rem 1rem; font: 700 1rem/1.4 var(--font);
+  border: 1px solid var(--c-err-bd); border-radius: var(--r-s); background: var(--c-err-bd); color: var(--c-on-gold);   /* 深藍字／#FF8A75 7.59:1 */
+  cursor: pointer;
+}
+.boot-reload:hover { background: var(--c-err-tx); border-color: var(--c-err-tx); }
+.boot-reload:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 3px; }
+@media (forced-colors: active) { .boot-reload { border: 2px solid ButtonText; } }
 .record-dl { margin-top: 24px; }
 .record-dl .go { margin-top: 0; }
-.record-note { margin: 6px 0 0; font-size: 14.5px; color: #5e4a3c; }
+.record-note { margin: 6px 0 0; font-size: 14.5px; color: var(--c-haze); }
 @media print { .record-dl { display: none; } }

@@ -1,0 +1,77 @@
+/*
+ * V2「星空羅盤」共用設計變數：首頁、作答頁（quiz.css）、結果頁（result.html）都只引用這裡的變數。
+ * 色票取自封面圖（spec.md v2）：夜 #0C1839、夜 2 #192A59、月光 #F2EBDA、霧 #B3BCD3、金 #F2CC80、分隔線 #6F7DA6。
+ * 對比（WCAG 相對亮度）：月光／夜 14.66、月光／卡面 13.02、霧／卡面 8.14、深藍字／金 11.39、
+ * 選項框 #7F8CB4／卡面 4.65、焦點框（月光）／夜 14.66。列印時整組換回白底深色字（見最下面）。
+ * 字型只引用系統字，不連外部網站。
+ */
+:root {
+  color-scheme: dark;
+  /* 底與面 */
+  --c-night: #0C1839;      /* 頁底＝封面下緣深藍山丘 */
+  --c-night-2: #192A59;    /* 載入提示、說明框＝封面中段夜空 */
+  --c-surface: #14224A;    /* 題目卡、結果卡：比頁底稍亮的深藍 */
+  --c-surface-2: #1C2D5E;  /* 卡內的小區塊、滑過 */
+  --c-deep: #070F26;       /* 結果頁頂端工具列 */
+  /* 文字 */
+  --c-moon: #F2EBDA;       /* 內文（暖白，不用純白） */
+  --c-haze: #B3BCD3;       /* 次要文字 */
+  --c-off: #9AA4C0;        /* 停用文字 */
+  /* 強調：金 */
+  --c-gold: #F2CC80;
+  --c-gold-hover: #F8DCA2;
+  --c-gold-press: #D9B266;
+  --c-on-gold: #0C1839;    /* 金底上的字 */
+  /* 線 */
+  --c-rule: #6F7DA6;       /* 分隔線（頁底上 4.28:1） */
+  --c-edge: #7F8CB4;       /* 選項、次要按鈕的邊框（卡面上 4.65:1） */
+  --c-line: #2C3D6E;       /* 卡內細分隔（裝飾） */
+  --c-track: #2A3B6B;      /* 分數條底 */
+  --c-focus: #F2EBDA;
+  /* 狀態色（深底版；每組 底／框／字） */
+  --c-warn-bg: #3A3220; --c-warn-bd: #E9B949; --c-warn-tx: #FBE3A6;
+  --c-info-bg: #1B3360; --c-info-bd: #7FB2F0; --c-info-tx: #D3E6FF;
+  --c-ok-bg: #173A36;   --c-ok-bd: #7CC99A;   --c-ok-tx: #CFF0DA;
+  --c-warm-bg: #2F3344; --c-warm-bd: #F2CC80; --c-warm-tx: #F8DCA2;
+  --c-cool-bg: #243057; --c-cool-bd: #8E9EE8; --c-cool-tx: #D6DEFF;
+  --c-unsure-bg: #1D2A52; --c-unsure-bd: #8C97BA; --c-unsure-tx: #D5DBEA;
+  --c-err-bg: #3A1C2C;  --c-err-bd: #FF8A75;  --c-err-tx: #FFB4A6;
+  /* 字 */
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --fs-small: .875rem;
+  --fs-body: 1rem;
+  --fs-lede: 1.0625rem;
+  --fs-h2: 1.125rem;
+  --lh-body: 1.8;
+  --track-wide: .14em;     /* 標題字距 */
+  /* 圓角：儀器感，小圓角 */
+  --r-s: 2px;
+  --r-m: 4px;
+  --r-l: 8px;
+  /* 間距 */
+  --sp-1: .25rem;
+  --sp-2: .5rem;
+  --sp-3: .75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2.5rem;
+}
+
+/* 列印：白底深色字（結果頁沿用原本的暖色報告配色） */
+@media print {
+  :root {
+    color-scheme: light;
+    --c-night: #FFFFFF; --c-night-2: #FFF7EE; --c-surface: #FFFFFF; --c-surface-2: #FFF7EE; --c-deep: #FFFFFF;
+    --c-moon: #2B1D14; --c-haze: #5E4A3C; --c-off: #6B5A4D;
+    --c-gold: #7A2A06; --c-gold-hover: #7A2A06; --c-gold-press: #7A2A06; --c-on-gold: #FFFFFF;
+    --c-rule: #9C8371; --c-edge: #9C8371; --c-line: #EBD9C6; --c-track: #F3E7DA; --c-focus: #1D4ED8;
+    --c-warn-bg: #FFF1C7; --c-warn-bd: #9A6400; --c-warn-tx: #4A3000;
+    --c-info-bg: #E6F4FF; --c-info-bd: #1F64A8; --c-info-tx: #10375E;
+    --c-ok-bg: #EAF4EC;   --c-ok-bd: #3D7A4E;   --c-ok-tx: #173B22;
+    --c-warm-bg: #FFE6D2; --c-warm-bd: #A33A0B; --c-warm-tx: #5C1F04;
+    --c-cool-bg: #ECEBFF; --c-cool-bd: #3B3592; --c-cool-tx: #24206A;
+    --c-unsure-bg: #F4ECE4; --c-unsure-bd: #7D6656; --c-unsure-tx: #4A3A2E;
+    --c-err-bg: #FFF4F2;  --c-err-bd: #942E20;  --c-err-tx: #5C1F04;
+  }
+  html, body { background: #FFFFFF !important; color: #2B1D14 !important; }
+}

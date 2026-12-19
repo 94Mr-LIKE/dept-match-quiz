@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>科系方向配對測驗｜試用版</title>
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="quiz.css">
   <script defer src="api.js"></script>
   <script defer src="quiz.js"></script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="web.css">
+<script defer src="counter.js"></script>
 <script nomodule>
 window.deptMatchTooOld = true;
 document.addEventListener("DOMContentLoaded", function () {
-  var host = document.getElementById("welcome") || document.getElementById("app");
+  var host = document.querySelector("#welcome .launch") || document.getElementById("welcome") || document.getElementById("app");
   var p = document.createElement("p");
   p.className = "boot boot-error";
   p.setAttribute("role", "alert");
@@ -25,12 +27,30 @@ document.addEventListener("DOMContentLoaded", function () {
 <noscript><p class="boot boot-error">這份測驗需要開啟瀏覽器的 JavaScript 才能作答。請在瀏覽器設定裡開啟 JavaScript，再重新整理這一頁。</p></noscript>
 
   <main>
-    <h1>科系方向配對測驗</h1>
-    <section id="welcome">
-      <p id="privacy" aria-live="polite"></p>
-      <button id="start" type="button" disabled>開始作答</button>
+    <!-- 首頁專屬內容：#welcome 收起（hidden）後，後面的 .home-only 也用「~」兄弟選擇器一起收起，不靠 :has() -->
+    <section id="welcome" aria-labelledby="title">
+      <figure class="cover">
+        <!-- 封面：GPT 生成（2026-12-19），裝飾圖，alt 留空 -->
+        <img src="cover.jpg" width="1536" height="1024" alt="" decoding="async">
+      </figure>
+      <div class="hero">
+        <p class="kicker">試用版・科系方向探索</p>
+        <h1 id="title">科系方向配對測驗</h1>
+        <p class="motto">人生的路上，難免會迷惘。這份測驗想當你的燈塔和地圖，陪你一步步找到自己喜歡的路。</p>
+        <p class="lede">回答一些關於興趣和做事方式的題目，看看哪些大學科系方向和你目前比較接近。這是探索用的，不是考試。</p>
+      </div>
+      <div class="launch">
+        <button id="start" type="button" disabled>開始作答</button>
+      <p id="visitor-count" hidden></p>
+      </div>
     </section>
     <form id="quiz" hidden novalidate>
+      <h1 class="quiz-brand">科系方向配對測驗</h1>
+      <!-- 故事插畫：只在每一段的第一頁出現（quiz.js 的 showStory）；裝飾圖 alt 留空，意思由下面那句話承擔 -->
+      <figure class="story" id="story" hidden>
+        <img id="story-img" src="story_lost.jpg" width="1536" height="1024" alt="">
+        <figcaption id="story-text"></figcaption>
+      </figure>
       <h2 id="stage" tabindex="-1"></h2>
       <p id="progress"></p>
       <p id="intro"></p>
@@ -38,11 +58,28 @@ document.addEventListener("DOMContentLoaded", function () {
       <div id="questions"></div>
       <p id="status" aria-live="polite"></p>
       <nav aria-label="作答換頁">
-        <button id="back" type="button" disabled>上一頁</button>
-        <button id="next" type="submit" disabled>下一頁</button>
+        <button id="back" class="btn-secondary" type="button" disabled>上一頁</button>
+        <button id="next" class="btn-primary" type="submit" disabled>下一頁</button>
       </nav>
     </form>
     <p id="error" role="alert" aria-live="assertive"></p>
+    <div class="chart home-only">
+      <section aria-labelledby="before-h">
+        <h2 id="before-h">出發前先知道</h2>
+        <ul class="stars">
+          <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L2.6 -2.6L11 0L2.6 2.6L0 11L-2.6 2.6L-11 0L-2.6 -2.6Z" fill="currentColor"/></svg><b>不用登入</b>，也不會問你的名字或聯絡方式。</li>
+          <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L2.6 -2.6L11 0L2.6 2.6L0 11L-2.6 2.6L-11 0L-2.6 -2.6Z" fill="currentColor"/></svg><b>不是考試，也不是能力測驗。</b>照平常的自己回答就好。</li>
+          <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -11L2.6 -2.6L11 0L2.6 2.6L0 11L-2.6 2.6L-11 0L-2.6 -2.6Z" fill="currentColor"/></svg><b>作答只留在你的瀏覽器裡</b>，不會傳到別的地方，關掉分頁就清掉。</li>
+        </ul>
+      </section>
+      <section aria-labelledby="privacy-h">
+        <h2 id="privacy-h">作答資料怎麼處理</h2>
+        <p id="privacy" aria-live="polite"></p>
+      </section>
+    </div>
+    <footer class="source home-only">
+      <p>科系與學校資料來自教育部「大專校院一覽表」114 學年度，依「政府資料開放授權條款－第 1 版」利用；方向與科系群的歸類是本團隊整理，非教育部提供或背書。</p>
+    </footer>
   </main>
 </body>
 </html>

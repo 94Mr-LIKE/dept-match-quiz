@@ -1,6 +1,6 @@
 "use strict";
 // 網頁版：在瀏覽器裡用 Pyodide 跑和本機測試版同一套 Python 作答流程（app/web_api.py → tester/quiz_flow.py）。
-// 作答狀態只存在這個分頁的 sessionStorage，關掉分頁就清掉；不會把作答送到任何伺服器。
+// 作答狀態只存在這個分頁的 sessionStorage，關掉分頁就清掉；不會把作答送到任何伺服器（來客計數只送「+1」，見 counter.js）。
 const API_TEXT = {
   offline: "測驗程式沒有載入成功，請按「重新整理再試一次」。",
   privacy: "測驗程式沒有載入成功，請按「重新整理再試一次」。",
@@ -58,7 +58,8 @@ boot.className = "boot";
 boot.setAttribute("role", "status");
 boot.append(Object.assign(document.createElement("p"), {className: "boot-msg", textContent: BOOT_TEXT.loading}));
 function placeBoot() {
-  const host = document.getElementById("welcome") || document.getElementById("app");
+  // 首頁放在「開始作答」正上方（#welcome 的按鈕區）；結果頁放在 #app 最前面
+  const host = document.querySelector("#welcome .launch") || document.getElementById("welcome") || document.getElementById("app");
   if (host && !boot.isConnected) host.prepend(boot);
 }
 if (TOO_OLD) { /* 不放載入提示 */ }
@@ -118,7 +119,11 @@ async function callApi(path, body = {}) {
   if (path === "start") store.remove(RECORD_KEY);
   if (reply.state) store.set(STATE_KEY, reply.state);
   if (reply.record) store.set(RECORD_KEY, reply.record);
-  if (path === "result") setTimeout(addRecordDownload);
+  if (path === "result") setTimeout(() => {
+    addRecordDownload();
+    // 來客計數（counter.js，只在正式網站啟用）：同一次作答（同一個 record_id）只算一次「做完」
+    if (window.deptMatchCounter) window.deptMatchCounter.reportDone(store.get(RECORD_KEY));
+  });
   return reply.body;
 }
 

@@ -229,6 +229,41 @@ function updateButtons() {
   }
 }
 
+/* ---- 故事插畫：每一段只在「這次作答第一次進到這一段的那一頁」出現（按上一頁回到那一頁也照樣出現） ----
+   段落照引擎的 stage_code：s3_* 是第三段、s2_* 是第二段，其他（s1_cards、subjects、likes、confidence、traits、costs）是第一段。
+   第二、三段在各方向之間會交錯出現，所以記下每一段第一次出現的那一頁（stage_code＋第一題代碼＋已回答題數），存在這個分頁裡。 */
+const STORIES = {
+  1: ["story_lost.jpg", "不知道要往哪裡走，很正常。先從你喜歡什麼開始。"],
+  2: ["story_lighthouse.jpg", "遠方的燈亮了。再多說一點，路會更清楚。"],
+  3: ["story_map.jpg", "攤開地圖，慢慢看有哪些路可以走。"],
+};
+const storySeen = {};
+function storySection(code) {
+  return code.startsWith("s3_") ? 3 : code.startsWith("s2_") ? 2 : 1;
+}
+function storyFor(p) {
+  const section = storySection(p.stage_code), key = `${p.stage_code}|${p.items[0]?.item_id}|${p.answered}`;
+  const storeKey = "dept-match:story:" + p.id;
+  let seen = storySeen[storeKey];
+  if (!seen) {
+    try { seen = JSON.parse(sessionStorage.getItem(storeKey)) || {}; } catch { seen = {}; }
+    storySeen[storeKey] = seen;
+  }
+  if (!(section in seen)) {
+    seen[section] = key;
+    try { sessionStorage.setItem(storeKey, JSON.stringify(seen)); } catch { /* 存不了就只記在這一頁 */ }
+  }
+  return seen[section] === key ? STORIES[section] : null;
+}
+function showStory() {
+  const story = storyFor(page);
+  byId("story").hidden = !story;
+  if (story) {
+    byId("story-img").src = story[0];
+    byId("story-text").textContent = story[1];
+  }
+}
+
 /* 這一頁從顯示到送出的毫秒數（只存不判定）；返回上一頁再送出時也照送 */
 let pageShownAt = 0;
 
@@ -236,6 +271,7 @@ function showPage() {
   pageShownAt = performance.now();
   byId("welcome").hidden = true;
   byId("quiz").hidden = false;
+  showStory();
   byId("stage").textContent = page.stage;
   byId("progress").textContent = `已回答 ${page.answered} 題　含本頁約剩 ${page.remaining_estimate} 題`;
   byId("intro").textContent = page.intro;
